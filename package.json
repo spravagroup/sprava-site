@@ -20,7 +20,7 @@
     "@payloadcms/storage-vercel-blob": "^3.94.2",
     "@payloadcms/translations": "^3.94.2",
     "fast-xml-parser": "^4.5.7",
-    "graphql": "^17.1.0",
+    "graphql": "^16.15.0",
     "next": "^16.4.6",
     "payload": "^3.94.2",
     "react": "^19.3.1",
