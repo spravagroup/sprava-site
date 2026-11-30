@@ -1,17 +1,14 @@
 'use client';
 import Link from 'next/link';
 import { useState } from 'react';
-import { CAREER } from '@/data/pages';
-import { OFFICES } from '@/lib/site';
 import { Icon } from './Icon';
 
 const MAX = 4 * 1024 * 1024;
 
-export function CareerForm() {
+export function CareerForm({ roles, cities }: { roles: string[]; cities: string[] }) {
   const [state, setState] = useState<'idle' | 'sending' | 'done' | 'error'>('idle');
   const [error, setError] = useState('');
   const [file, setFile] = useState<File | null>(null);
-  const roles = Array.from(new Set(CAREER.vacancies.map((v) => v.title)));
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -60,8 +57,9 @@ export function CareerForm() {
         <label className="field">
           Місто
           <select className="input" name="city">
-            <option>{OFFICES.vin.city}</option>
-            <option>{OFFICES.kyiv.city}</option>
+            {cities.map((c) => (
+              <option key={c}>{c}</option>
+            ))}
           </select>
         </label>
         <label className="field">

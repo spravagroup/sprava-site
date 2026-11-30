@@ -1,31 +1,26 @@
 'use client';
 import { useState } from 'react';
-import { EXCLUSIVE } from '@/data/pages';
 import { LeadForm } from './LeadForm';
 
-const TITLES: Record<string, [string, string]> = {
-  sell: ['Отримайте оцінку ціни і план продажу', 'Отримати оцінку'],
-  buy: ['Підберемо об’єкт і перевіримо його', 'Почати підбір'],
-  lease: ['Здамо вашу нерухомість надійному орендарю', 'Обговорити здачу'],
-  rent: ['Знайдемо житло чи приміщення в оренду', 'Почати пошук'],
-};
+export type Goal = { key: string; label: string; title: string; button: string };
 
-export function ExclusiveForm() {
-  const [goal, setGoal] = useState<string>('sell');
-  const [title, btn] = TITLES[goal];
+export function ExclusiveForm({ goals }: { goals: Goal[] }) {
+  const [key, setKey] = useState(goals[0]?.key ?? 'sell');
+  const cur = goals.find((g) => g.key === key) ?? goals[0];
+  if (!cur) return null;
   return (
     <div className="excl-form dark">
-      <h2 style={{ fontSize: 26, letterSpacing: '-0.04em' }}>{title}</h2>
-      <LeadForm kind="exclusive" submitLabel={btn} dark extra={{ goal }}>
+      <h2 style={{ fontSize: 26, letterSpacing: '-0.04em' }}>{cur.title}</h2>
+      <LeadForm kind="exclusive" submitLabel={cur.button} dark extra={{ goal: cur.key }}>
         <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
           <legend className="field" style={{ marginBottom: 8 }}>
             Мені потрібно
           </legend>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-            {EXCLUSIVE.goals.map(([k, l]) => (
-              <label key={k} className={`goal${goal === k ? ' on' : ''}`}>
-                <input type="radio" name="goal" value={k} checked={goal === k} onChange={() => setGoal(k)} className="sr-only" />
-                {l}
+            {goals.map((g) => (
+              <label key={g.key} className={`goal${key === g.key ? ' on' : ''}`}>
+                <input type="radio" name="goal" value={g.key} checked={key === g.key} onChange={() => setKey(g.key)} className="sr-only" />
+                {g.label}
               </label>
             ))}
           </div>

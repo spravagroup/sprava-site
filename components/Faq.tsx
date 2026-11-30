@@ -1,11 +1,12 @@
-import faq from '@/data/faq.json';
 import { Icon } from './Icon';
 
-export function Faq({ items = faq }: { items?: { q: string; a: string }[] }) {
+export type FaqItem = { q: string; a: string };
+
+export function Faq({ items }: { items: FaqItem[] }) {
   return (
     <div className="faq" style={{ borderTop: '1px solid var(--line)' }}>
       {items.map((f, i) => (
-        <details key={f.q}>
+        <details key={f.q + i}>
           <summary>
             <span style={{ display: 'flex', gap: 20, alignItems: 'baseline' }}>
               <span className="n">{String(i + 1).padStart(2, '0')}</span>
@@ -22,7 +23,7 @@ export function Faq({ items = faq }: { items?: { q: string; a: string }[] }) {
   );
 }
 
-export function faqJsonLd(items = faq) {
+export function faqJsonLd(items: FaqItem[]) {
   return {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',

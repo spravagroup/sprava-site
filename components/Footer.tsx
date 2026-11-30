@@ -1,38 +1,42 @@
 import Link from 'next/link';
+import { getSettings } from '@/lib/cms';
 import { NAV, SITE, phonePretty, telHref } from '@/lib/site';
-import { Icon } from './Icon';
+import { Icon, type IconName } from './Icon';
 
-export function Footer() {
+const ICON: Record<string, IconName> = { instagram: 'instagram', facebook: 'facebook', tiktok: 'tiktok', youtube: 'youtube', telegram: 'tg' };
+
+export async function Footer() {
+  const s = await getSettings();
+  const socials = s.socials ?? [];
   return (
     <footer className="footer">
       <div className="wrap">
         <div className="footer-top">
           <div className="stack" style={{ gap: 10, maxWidth: 300 }}>
             <img src="/img/logo-light.svg" alt="SPRAVA Property Group" width={149} height={40} />
-            <span style={{ marginTop: 8 }}>{SITE.tagline}</span>
+            {s.tagline && <span style={{ marginTop: 8 }}>{s.tagline}</span>}
           </div>
-          {(SITE.phone || SITE.socials.length > 0) && (
-            <div className="stack" style={{ gap: 10 }}>
-              {SITE.phone && (
-                <>
-                  <span style={{ fontSize: 13, color: 'var(--soft-2)' }}>Телефон</span>
-                  <a className="footer-phone" href={telHref(SITE.phone)}>
-                    {phonePretty(SITE.phone)}
+          <div className="stack" style={{ gap: 10 }}>
+            {s.phone && (
+              <>
+                <span style={{ fontSize: 13, color: 'var(--soft-2)' }}>Телефон</span>
+                <a className="footer-phone" href={telHref(s.phone)} data-track="phone">
+                  {phonePretty(s.phone)}
+                </a>
+              </>
+            )}
+            {s.email && <a href={`mailto:${s.email}`}>{s.email}</a>}
+            {socials.length > 0 && (
+              <span style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 6 }}>
+                {socials.map((x) => (
+                  <a key={x.id ?? x.url} className="social" href={x.url} aria-label={`${x.network}${x.label ? ` · ${x.label}` : ''}`} target="_blank" rel="noopener" data-track="social">
+                    <Icon name={ICON[x.network ?? ''] ?? 'link'} size={18} />
+                    {x.label && <span aria-hidden="true">{x.label}</span>}
                   </a>
-                </>
-              )}
-              {SITE.socials.length > 0 && (
-                <span style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 6 }}>
-                  {SITE.socials.map((s) => (
-                    <a key={s.name} className="social" href={s.href} aria-label={s.name} target="_blank" rel="noopener">
-                      <Icon name="instagram" size={18} />
-                      <span aria-hidden="true">{s.short}</span>
-                    </a>
-                  ))}
-                </span>
-              )}
-            </div>
-          )}
+                ))}
+              </span>
+            )}
+          </div>
           <nav aria-label="Розділи" className="stack" style={{ gap: 10 }}>
             {NAV.map((n) => (
               <Link key={n.href} href={n.href}>

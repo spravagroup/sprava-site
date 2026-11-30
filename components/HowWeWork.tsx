@@ -1,20 +1,22 @@
 'use client';
 import Link from 'next/link';
 import { useState } from 'react';
-import { STEPS } from '@/data/content';
 import { ConsultButton } from './Consult';
 import { Icon } from './Icon';
 
-export function HowWeWork() {
+type Step = { title: string; text?: string | null };
+type Data = { eyebrow?: string | null; sell: { title: string; steps: Step[] }; buy: { title: string; steps: Step[] } };
+
+export function HowWeWork({ data }: { data: Data }) {
   const [mode, setMode] = useState<'sell' | 'buy'>('sell');
-  const data = STEPS[mode];
+  const cur = data[mode];
   return (
     <section id="how" className="section" aria-labelledby="how-title">
       <div className="wrap stack" style={{ gap: 40 }}>
         <div className="stack" style={{ gap: 20, alignItems: 'flex-start' }}>
-          <p className="eyebrow">Як ми працюємо</p>
+          {data.eyebrow && <p className="eyebrow">{data.eyebrow}</p>}
           <h2 id="how-title" className="h2">
-            {data.title}
+            {cur.title}
           </h2>
           <div className="seg" role="tablist" aria-label="Оберіть сценарій">
             {(
@@ -23,25 +25,18 @@ export function HowWeWork() {
                 ['buy', 'Я купую'],
               ] as const
             ).map(([k, label]) => (
-              <button
-                key={k}
-                type="button"
-                role="tab"
-                aria-selected={mode === k}
-                aria-controls="how-steps"
-                onClick={() => setMode(k)}
-              >
+              <button key={k} type="button" role="tab" aria-selected={mode === k} aria-controls="how-steps" onClick={() => setMode(k)}>
                 {label}
               </button>
             ))}
           </div>
         </div>
         <ol id="how-steps" role="tabpanel" className="steps">
-          {data.steps.map(([t, d], i) => (
-            <li key={t}>
+          {cur.steps.map((s, i) => (
+            <li key={s.title + i}>
               <span className="steps-n">{String(i + 1).padStart(2, '0')}</span>
-              <span className="steps-t">{t}</span>
-              <span className="steps-d">{d}</span>
+              <span className="steps-t">{s.title}</span>
+              {s.text && <span className="steps-d">{s.text}</span>}
             </li>
           ))}
         </ol>

@@ -1,0 +1,153 @@
+import type { CollectionConfig } from 'payload';
+import { area, order, text } from '../fields';
+import { revalidateHooks } from '../revalidate';
+
+const loggedIn = ({ req }: { req: { user?: unknown } }) => Boolean(req.user);
+const publicRead = { read: () => true, create: loggedIn, update: loggedIn, delete: loggedIn };
+
+export const Users: CollectionConfig = {
+  slug: 'users',
+  labels: { singular: 'Адміністратор', plural: 'Адміністратори' },
+  admin: { useAsTitle: 'email', group: 'Налаштування' },
+  auth: { maxLoginAttempts: 5, lockTime: 15 * 60 * 1000, tokenExpiration: 60 * 60 * 24 * 7 },
+  fields: [{ name: 'name', label: "Ім'я", type: 'text' }],
+};
+
+export const Media: CollectionConfig = {
+  slug: 'media',
+  labels: { singular: 'Файл', plural: 'Медіа' },
+  admin: { group: 'Контент', description: 'Фото для сторінок, команди і банерів.' },
+  access: publicRead,
+  hooks: revalidateHooks,
+  upload: {
+    mimeTypes: ['image/*'],
+    imageSizes: [
+      { name: 'card', width: 640 },
+      { name: 'hero', width: 1600 },
+    ],
+  },
+  fields: [text('alt', 'Опис зображення (alt)', { required: true, admin: { description: 'Що зображено — для доступності й SEO.' } })],
+};
+
+export const Offices: CollectionConfig = {
+  slug: 'offices',
+  labels: { singular: 'Офіс', plural: 'Офіси' },
+  admin: { useAsTitle: 'city', group: 'Компанія', defaultColumns: ['city', 'address', 'order'] },
+  defaultSort: 'order',
+  access: publicRead,
+  hooks: revalidateHooks,
+  fields: [
+    text('city', 'Місто', { required: true }),
+    text('address', 'Адреса', { required: true }),
+    text('note', 'Уточнення', { admin: { description: 'Напр. «IT Park M9», поверх, вхід' } }),
+    {
+      name: 'hours',
+      label: 'Графік роботи',
+      type: 'array',
+      localized: true,
+      labels: { singular: 'Рядок', plural: 'Рядки' },
+      fields: [{ name: 'line', label: 'Рядок', type: 'text', required: true }],
+    },
+    { name: 'mapQuery', label: 'Адреса для карти', type: 'text', admin: { description: 'Як шукати на Google Maps, напр. «Вінниця, вул. 600-річчя, 1»' } },
+    { name: 'instagram', label: 'Instagram офісу', type: 'text' },
+    { name: 'phone', label: 'Телефон офісу', type: 'text', admin: { description: 'Порожньо — показується загальний номер' } },
+    order,
+  ],
+};
+
+export const Team: CollectionConfig = {
+  slug: 'team',
+  labels: { singular: 'Співробітник', plural: 'Команда' },
+  admin: { useAsTitle: 'name', group: 'Компанія', defaultColumns: ['name', 'role', 'office', 'active'] },
+  defaultSort: 'order',
+  access: publicRead,
+  hooks: revalidateHooks,
+  fields: [
+    text('name', "Ім'я та прізвище", { required: true }),
+    text('role', 'Посада', { required: true }),
+    { name: 'office', label: 'Офіс', type: 'relationship', relationTo: 'offices' },
+    { name: 'photo', label: 'Фото', type: 'upload', relationTo: 'media', admin: { description: 'Вертикальне, бажано в одному стилі з іншими' } },
+    { name: 'active', label: 'Показувати на сайті', type: 'checkbox', defaultValue: true, admin: { position: 'sidebar' } },
+    order,
+  ],
+};
+
+export const Vacancies: CollectionConfig = {
+  slug: 'vacancies',
+  labels: { singular: 'Вакансія', plural: 'Вакансії' },
+  admin: { useAsTitle: 'title', group: 'Компанія', defaultColumns: ['title', 'office', 'status'] },
+  defaultSort: 'order',
+  access: publicRead,
+  hooks: revalidateHooks,
+  fields: [
+    text('title', 'Посада', { required: true }),
+    { name: 'office', label: 'Місто (офіс)', type: 'relationship', relationTo: 'offices', required: true },
+    text('format', 'Формат', { admin: { description: 'Напр. «повна зайнятість»' } }),
+    area('description', 'Опис (необов’язково)'),
+    {
+      name: 'status',
+      label: 'Статус',
+      type: 'select',
+      defaultValue: 'active',
+      options: [
+        { label: 'Відкрита', value: 'active' },
+        { label: 'В архіві', value: 'archived' },
+      ],
+      admin: { position: 'sidebar' },
+    },
+    order,
+  ],
+};
+
+export const Faq: CollectionConfig = {
+  slug: 'faq',
+  labels: { singular: 'Питання', plural: 'Поширені питання' },
+  admin: { useAsTitle: 'question', group: 'Контент', defaultColumns: ['question', 'order'] },
+  defaultSort: 'order',
+  access: publicRead,
+  hooks: revalidateHooks,
+  fields: [text('question', 'Питання', { required: true }), area('answer', 'Відповідь', { required: true }), order],
+};
+
+export const Reviews: CollectionConfig = {
+  slug: 'reviews',
+  labels: { singular: 'Відгук', plural: 'Відгуки' },
+  admin: { useAsTitle: 'name', group: 'Контент', description: 'Блок відгуків на головній з’являється, коли є хоча б один опублікований відгук.' },
+  defaultSort: 'order',
+  access: publicRead,
+  hooks: revalidateHooks,
+  fields: [
+    area('text', 'Текст відгуку', { required: true }),
+    { name: 'name', label: "Ім'я клієнта", type: 'text', required: true },
+    text('tag', 'Послуга / місто', { admin: { description: 'Напр. «Продаж квартири · Вінниця»' } }),
+    { name: 'published', label: 'Опублікований', type: 'checkbox', defaultValue: true, admin: { position: 'sidebar' } },
+    order,
+  ],
+};
+
+export const LegalPages: CollectionConfig = {
+  slug: 'pages',
+  labels: { singular: 'Документ', plural: 'Юридичні сторінки' },
+  admin: { useAsTitle: 'title', group: 'Контент', defaultColumns: ['title', 'slug', 'updatedAt'] },
+  access: publicRead,
+  hooks: revalidateHooks,
+  fields: [
+    text('title', 'Назва', { required: true }),
+    {
+      name: 'slug',
+      label: 'Адреса сторінки',
+      type: 'select',
+      required: true,
+      unique: true,
+      options: [
+        { label: '/polityka-konfidentsiinosti', value: 'polityka-konfidentsiinosti' },
+        { label: '/umovy-vykorystannia', value: 'umovy-vykorystannia' },
+      ],
+      admin: { position: 'sidebar' },
+    },
+    text('updatedLabel', 'Редакція від', { admin: { position: 'sidebar', description: 'Напр. «1 грудня 2026»' } }),
+    { name: 'content', label: 'Текст', type: 'richText', localized: true, required: true },
+  ],
+};
+
+export const collections = [Users, Media, Offices, Team, Vacancies, Faq, Reviews, LegalPages];

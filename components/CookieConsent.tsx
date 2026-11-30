@@ -36,7 +36,24 @@ function useConsent() {
 }
 
 /** Banner + tags. GTM (GA4, Meta Pixel inside it) loads only after consent, with Google consent mode set to match. */
+/** Conversion events for GTM/GA4 (ТЗ 12.2): phone, Viber, Telegram, socials and moves into the catalog. */
+function useClickTracking() {
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as HTMLElement | null)?.closest?.('a');
+      if (!a) return;
+      const dl = ((window as any).dataLayer ??= []);
+      const kind = a.getAttribute('data-track');
+      if (kind) dl.push({ event: 'contact_click', contact_type: kind, link_url: a.href });
+      else if (a.pathname?.startsWith('/nerukhomist') && location.pathname !== a.pathname) dl.push({ event: 'catalog_click', link_url: a.href });
+    };
+    document.addEventListener('click', onClick, { capture: true });
+    return () => document.removeEventListener('click', onClick, { capture: true });
+  }, []);
+}
+
 export function CookieConsent() {
+  useClickTracking();
   const c = useConsent();
   const allowed = c && (c.analytics || c.ads);
   return (

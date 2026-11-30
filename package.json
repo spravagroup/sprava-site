@@ -4,21 +4,35 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "payload migrate && next build",
+    "build:local": "next build",
     "start": "next start",
-    "lint": "tsc --noEmit"
+    "payload": "payload",
+    "generate:types": "payload generate:types",
+    "generate:importmap": "payload generate:importmap"
   },
   "dependencies": {
+    "@payloadcms/db-postgres": "^3.94.2",
+    "@payloadcms/next": "^3.94.2",
+    "@payloadcms/plugin-redirects": "^3.94.2",
+    "@payloadcms/plugin-seo": "^3.94.2",
+    "@payloadcms/richtext-lexical": "^3.94.2",
+    "@payloadcms/storage-vercel-blob": "^3.94.2",
+    "@payloadcms/translations": "^3.94.2",
     "fast-xml-parser": "^4.5.7",
-    "next": "^15.5.29",
+    "graphql": "^17.1.0",
+    "next": "^16.4.6",
+    "payload": "^3.94.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "server-only": "^0.0.1"
+    "server-only": "^0.0.1",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "typescript": "^5.9.3"
-  }
+  },
+  "type": "module"
 }

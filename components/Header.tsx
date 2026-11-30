@@ -2,11 +2,11 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { NAV, SITE, phonePretty, telHref } from '@/lib/site';
+import { NAV, phonePretty, telHref } from '@/lib/site';
 import { ConsultButton } from './Consult';
 import { Icon } from './Icon';
 
-export function Header() {
+export function Header({ phone }: { phone: string }) {
   const path = usePathname();
   const dark = path === '/';
   const [open, setOpen] = useState(false);
@@ -26,9 +26,9 @@ export function Header() {
           ))}
         </nav>
         <div className="header-cta">
-          {SITE.phone && (
-            <a className="header-phone" href={telHref(SITE.phone)}>
-              {phonePretty(SITE.phone)}
+          {phone && (
+            <a className="header-phone" href={telHref(phone)} data-track="phone">
+              {phonePretty(phone)}
             </a>
           )}
           <ConsultButton className={`btn btn-sm ${dark ? 'btn-lime' : 'btn-primary'}`} />
@@ -49,11 +49,11 @@ export function Header() {
 }
 
 /** Phone and consultation always at hand on mobile. */
-export function MobileBar() {
+export function MobileBar({ phone }: { phone: string }) {
   return (
     <div className="mbar">
-      {SITE.phone && (
-        <a className="icon-btn" href={telHref(SITE.phone)} aria-label="Зателефонувати">
+      {phone && (
+        <a className="icon-btn" href={telHref(phone)} aria-label="Зателефонувати" data-track="phone">
           <Icon name="phone" />
         </a>
       )}
