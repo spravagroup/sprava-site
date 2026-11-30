@@ -44,8 +44,13 @@ export const ABOUT = {
   ],
 };
 
-/** The team block stays hidden until real people are added: name, role, city ('vin' | 'kyiv'), photo in /public/team/. */
-export const TEAM: { name: string; role: string; city: 'vin' | 'kyiv'; photo?: string }[] = [];
+/** Team cards: name, role, city ('vin' | 'kyiv'), photo in /public/team/. Placeholders until the agency sends real people. */
+export const TEAM: { name: string; role: string; city: 'vin' | 'kyiv'; photo?: string }[] = [
+  { name: "[Ім'я Прізвище]", role: 'Керівник офісу', city: 'vin' },
+  { name: "[Ім'я Прізвище]", role: 'Агент з нерухомості', city: 'vin' },
+  { name: "[Ім'я Прізвище]", role: 'Юрист', city: 'vin' },
+  { name: "[Ім'я Прізвище]", role: 'Агент з нерухомості', city: 'kyiv' },
+];
 
 export const CAREER = {
   // DRAFT — waiting for the agency's text

@@ -104,10 +104,10 @@ export default function About() {
               </h2>
             </div>
             <ul className="grid-cards" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-              {TEAM.map((m) => (
-                <li key={m.name} className="card" style={{ cursor: 'default' }}>
-                  <span className="card-img" style={{ aspectRatio: '4 / 5' }}>
-                    {m.photo && <Image src={m.photo} alt={m.name} fill sizes="300px" />}
+              {TEAM.map((m, i) => (
+                <li key={m.name + i} className="card card-static">
+                  <span className="card-img team-ph" style={{ aspectRatio: '4 / 5' }}>
+                    {m.photo ? <Image src={m.photo} alt={m.name} fill sizes="300px" /> : <Icon name="user" size={56} stroke={1.5} />}
                   </span>
                   <span className="card-body">
                     <span className="card-title" style={{ fontSize: 18 }}>

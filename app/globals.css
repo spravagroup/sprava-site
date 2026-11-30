@@ -312,3 +312,5 @@ select.input { padding: 0 12px; }
 }
 .stack > .field { flex: none; }
 @media (min-width: 900px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.team-ph { display: flex; align-items: center; justify-content: center; color: var(--soft-2); }
+.card-static:hover { transform: none; box-shadow: none; }
