@@ -3,12 +3,15 @@ export const SITE = {
   name: 'SPRAVA Property Group',
   url: process.env.NEXT_PUBLIC_SITE_URL ?? 'https://spravagroup.com.ua',
   tagline: 'Нерухомість — наша справа. Ваші інтереси — наш пріоритет.',
-  phone: process.env.NEXT_PUBLIC_PHONE ?? '',
+  phone: process.env.NEXT_PUBLIC_PHONE || '380631733030',
   phoneCareer: process.env.NEXT_PUBLIC_PHONE_CAREER ?? '',
   telegram: process.env.NEXT_PUBLIC_TELEGRAM ?? '',
   viber: process.env.NEXT_PUBLIC_VIBER ?? '',
   googleReviews: process.env.NEXT_PUBLIC_GOOGLE_REVIEWS ?? '',
-  socials: [] as { name: string; short: string; href: string }[],
+  socials: [
+    { name: 'Instagram · Київ', short: 'IG Київ', href: 'https://www.instagram.com/sprava_kyiv' },
+    { name: 'Instagram · Вінниця', short: 'IG Вінниця', href: 'https://www.instagram.com/sprava_vinnytsia' },
+  ] as { name: string; short: string; href: string }[],
 };
 
 export const NAV = [
@@ -21,18 +24,20 @@ export const NAV = [
 
 export type CityKey = 'vin' | 'kyiv';
 
-export const OFFICES: Record<CityKey, { city: string; address: string; note?: string; hours: string[]; map: string }> = {
+export const OFFICES: Record<CityKey, { city: string; address: string; note?: string; hours: string[]; map: string; instagram: string }> = {
   vin: {
     city: 'Вінниця',
     address: 'вул. 600-річчя, 1',
     note: 'IT Park M9',
     hours: ['Пн–Пт: 9:00–18:00', 'Сб–Нд: за домовленістю'],
+    instagram: 'https://www.instagram.com/sprava_vinnytsia',
     map: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Вінниця, вул. 600-річчя, 1, IT Park M9'),
   },
   kyiv: {
     city: 'Київ',
     address: 'вул. Глибочицька, 17А',
     hours: ['Пн–Пт: 9:00–18:00', 'Сб–Нд: за домовленістю'],
+    instagram: 'https://www.instagram.com/sprava_kyiv',
     map: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Київ, вул. Глибочицька, 17А'),
   },
 };

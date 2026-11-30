@@ -49,6 +49,12 @@ export function Offices() {
               <a href={telHref(SITE.phone)}>{phonePretty(SITE.phone)}</a>
             </p>
           )}
+          <p style={{ margin: 0, display: 'flex', gap: 10 }}>
+            <Icon name="link" />
+            <a href={o.instagram} target="_blank" rel="noopener">
+              Instagram · {o.city}
+            </a>
+          </p>
           <a href={o.map} target="_blank" rel="noopener" className="btn btn-outline" style={{ alignSelf: 'flex-start' }}>
             Прокласти маршрут <Icon name="arrow" size={18} />
           </a>

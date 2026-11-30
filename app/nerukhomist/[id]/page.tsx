@@ -48,7 +48,7 @@ export default async function ObjectPage({ params }: P) {
   const o = await getOffer((await params).id);
   if (!o) notFound();
   const title = shortTitle(o);
-  const agentPhone = o.agent.phone || SITE.phone;
+  const agentPhone = (o.agent.name && o.agent.phone) || SITE.phone;
   const office = o.region ? OFFICES[o.region] : null;
   const ld = {
     '@context': 'https://schema.org',

@@ -21,7 +21,7 @@ export function Footer() {
                 </>
               )}
               {SITE.socials.length > 0 && (
-                <span style={{ display: 'flex', gap: 8, marginTop: 6 }}>
+                <span style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 6 }}>
                   {SITE.socials.map((s) => (
                     <a key={s.name} className="social" href={s.href} aria-label={s.name} target="_blank" rel="noopener">
                       {s.short}

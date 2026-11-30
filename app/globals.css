@@ -92,7 +92,7 @@ h1, h2, h3 { margin: 0; font-weight: 500; letter-spacing: -0.05em; color: var(--
 .footer-bottom { margin-top: 40px; padding: 24px 0 32px; border-top: 1px solid var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; font-size: 13px; color: var(--soft-2); }
 .footer-bottom a { color: var(--soft-2); }
 .footer-phone { color: #fff !important; font-size: 22px; font-weight: 500; letter-spacing: -0.03em; text-decoration: none; }
-.social { width: 44px; height: 44px; border-radius: 999px; border: 1px solid var(--forest-tile); display: inline-flex; align-items: center; justify-content: center; color: var(--lime) !important; font-size: 13px; font-weight: 500; text-decoration: none; }
+.social { min-width: 44px; height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--forest-tile); display: inline-flex; align-items: center; justify-content: center; color: var(--lime) !important; font-size: 13px; font-weight: 500; text-decoration: none; }
 
 /* Forms */
 .field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); flex: 1 1 220px; }
