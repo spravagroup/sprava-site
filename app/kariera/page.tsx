@@ -36,7 +36,7 @@ export default function Career() {
             </div>
           </div>
           <div className="hero-media">
-            <Image src={agent} alt="Робочий момент в офісі SPRAVA" fill sizes="(max-width: 900px) 100vw, 50vw" style={{ objectFit: 'cover', borderRadius: 24 }} placeholder="blur" priority />
+            <Image src={agent} alt="Ілюстрація: робота в офісі" fill sizes="(max-width: 900px) 100vw, 50vw" style={{ objectFit: 'cover', borderRadius: 24 }} placeholder="blur" priority />
             <Mark className="hero-mark" />
           </div>
         </div>

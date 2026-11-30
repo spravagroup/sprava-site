@@ -32,7 +32,7 @@ export default function Home() {
             </div>
           </div>
           <div className="hero-media">
-            <Image src={team} alt="Команда SPRAVA в офісі" fill priority sizes="(max-width: 900px) 100vw, 50vw" style={{ objectFit: 'cover', borderRadius: 24 }} placeholder="blur" />
+            <Image src={team} alt="Ілюстрація: робоча зустріч в офісі" fill priority sizes="(max-width: 900px) 100vw, 50vw" style={{ objectFit: 'cover', borderRadius: 24 }} placeholder="blur" />
             <Mark className="hero-mark" />
           </div>
         </div>

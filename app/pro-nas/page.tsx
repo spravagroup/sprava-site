@@ -28,7 +28,7 @@ export default function About() {
             </p>
           </div>
           <div className="hero-media">
-            <Image src={team} alt="Команда SPRAVA" fill sizes="(max-width: 900px) 100vw, 50vw" style={{ objectFit: 'cover', borderRadius: 24 }} placeholder="blur" priority />
+            <Image src={team} alt="Ілюстрація: робоча зустріч в офісі" fill sizes="(max-width: 900px) 100vw, 50vw" style={{ objectFit: 'cover', borderRadius: 24 }} placeholder="blur" priority />
             <Mark className="hero-mark" />
           </div>
         </div>

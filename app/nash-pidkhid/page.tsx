@@ -28,7 +28,7 @@ export default function Exclusive() {
             </div>
           </div>
           <div className="hero-media">
-            <Image src={meeting} alt="Зустріч агента SPRAVA з клієнтом" fill sizes="(max-width: 900px) 100vw, 50vw" style={{ objectFit: 'cover', borderRadius: 24 }} placeholder="blur" priority />
+            <Image src={meeting} alt="Ілюстрація: зустріч з клієнтом" fill sizes="(max-width: 900px) 100vw, 50vw" style={{ objectFit: 'cover', borderRadius: 24 }} placeholder="blur" priority />
             <Mark className="hero-mark" />
           </div>
         </div>
