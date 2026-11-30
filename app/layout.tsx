@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { ConsultProvider } from '@/components/Consult';
+import { CookieConsent } from '@/components/CookieConsent';
 import { Footer } from '@/components/Footer';
 import { Header, MobileBar } from '@/components/Header';
 import { SITE } from '@/lib/site';
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main id="main">{children}</main>
           <Footer />
           <MobileBar />
+          <CookieConsent />
         </ConsultProvider>
       </body>
     </html>

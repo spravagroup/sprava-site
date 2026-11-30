@@ -73,23 +73,23 @@ export function LeadForm({
   return (
     <form onSubmit={onSubmit} className={`stack${dark ? ' form-dark' : ''}`} style={{ gap: 14 }} noValidate>
       {children}
-      {fields.includes('phone') && (
-        <label className="field">
-          Телефон
-          <input className="input" name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="+380" required />
-        </label>
-      )}
-      {fields.includes('name') && (
-        <label className="field">
-          Ім&apos;я (необов&apos;язково)
-          <input className="input" name="name" autoComplete="name" />
-        </label>
-      )}
-      {fields.includes('message') && (
-        <label className="field">
-          Повідомлення
-          <textarea className="input" name="message" rows={4} />
-        </label>
+      {fields.map((f) =>
+        f === 'phone' ? (
+          <label key={f} className="field">
+            Телефон
+            <input className="input" name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="+380" required />
+          </label>
+        ) : f === 'name' ? (
+          <label key={f} className="field">
+            Ім&apos;я{fields.includes('message') ? '' : " (необов'язково)"}
+            <input className="input" name="name" autoComplete="name" />
+          </label>
+        ) : (
+          <label key={f} className="field">
+            Повідомлення
+            <textarea className="input" name="message" rows={4} />
+          </label>
+        ),
       )}
       <label className="hp" aria-hidden="true">
         Сайт
