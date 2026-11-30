@@ -4,8 +4,8 @@ import { readFile } from 'node:fs/promises';
 import type { CityKey } from './site';
 
 // LigaPro exports objects in the Yandex realty XML format. internal-id is the object's number in the CRM.
-const FEED_URL =
-  process.env.FEED_URL ?? 'https://128446.ligapro.ua/files/yandex_xml/ya_xml_base_47a38_17290.xml';
+// The feed address is kept out of the code (it lists agents' contacts): set FEED_URL in Vercel.
+const FEED_URL = process.env.FEED_URL ?? '';
 const TTL_MS = 15 * 60 * 1000;
 
 export type Deal = 'sale' | 'rent';
@@ -206,7 +206,11 @@ let inflight: Promise<Offer[]> | null = null;
 async function load(): Promise<Offer[]> {
   const xml = process.env.FEED_FILE
     ? await readFile(process.env.FEED_FILE, 'utf8')
-    : await fetch(FEED_URL, { cache: 'no-store', signal: AbortSignal.timeout(20000) }).then((r) => {
+    : !FEED_URL
+      ? (() => {
+          throw new Error('FEED_URL is not set');
+        })()
+      : await fetch(FEED_URL, { cache: 'no-store', signal: AbortSignal.timeout(20000) }).then((r) => {
         if (!r.ok) throw new Error(`Feed HTTP ${r.status}`);
         return r.text();
       });

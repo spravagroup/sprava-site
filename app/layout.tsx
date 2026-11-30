@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description:
     'Купівля, продаж та оренда нерухомості у Вінниці та Києві. Ексклюзивне представництво: у кожній угоді працюємо лише на вашій стороні.',
   openGraph: { type: 'website', locale: 'uk_UA', siteName: SITE.name },
-  robots: process.env.VERCEL_ENV === 'production' ? undefined : { index: false, follow: false },
+  robots: process.env.ALLOW_INDEXING === '1' ? undefined : { index: false, follow: false },
 };
 
 export const viewport: Viewport = { themeColor: '#243B2E' };
