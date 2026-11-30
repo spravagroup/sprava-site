@@ -9,8 +9,8 @@ export const SITE = {
   viber: process.env.NEXT_PUBLIC_VIBER ?? '',
   googleReviews: process.env.NEXT_PUBLIC_GOOGLE_REVIEWS ?? '',
   socials: [
-    { name: 'Instagram · Київ', short: 'IG Київ', href: 'https://www.instagram.com/sprava_kyiv' },
-    { name: 'Instagram · Вінниця', short: 'IG Вінниця', href: 'https://www.instagram.com/sprava_vinnytsia' },
+    { name: 'Instagram · Київ', short: 'Київ', href: 'https://www.instagram.com/sprava_kyiv' },
+    { name: 'Instagram · Вінниця', short: 'Вінниця', href: 'https://www.instagram.com/sprava_vinnytsia' },
   ] as { name: string; short: string; href: string }[],
 };
 

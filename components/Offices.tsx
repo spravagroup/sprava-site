@@ -50,7 +50,7 @@ export function Offices() {
             </p>
           )}
           <p style={{ margin: 0, display: 'flex', gap: 10 }}>
-            <Icon name="link" />
+            <Icon name="instagram" />
             <a href={o.instagram} target="_blank" rel="noopener">
               Instagram · {o.city}
             </a>

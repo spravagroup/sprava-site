@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { NAV, SITE, phonePretty, telHref } from '@/lib/site';
+import { Icon } from './Icon';
 
 export function Footer() {
   return (
@@ -24,7 +25,8 @@ export function Footer() {
                 <span style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 6 }}>
                   {SITE.socials.map((s) => (
                     <a key={s.name} className="social" href={s.href} aria-label={s.name} target="_blank" rel="noopener">
-                      {s.short}
+                      <Icon name="instagram" size={18} />
+                      <span aria-hidden="true">{s.short}</span>
                     </a>
                   ))}
                 </span>
