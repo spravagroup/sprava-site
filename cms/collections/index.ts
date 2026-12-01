@@ -150,4 +150,61 @@ export const LegalPages: CollectionConfig = {
   ],
 };
 
-export const collections = [Users, Media, Offices, Team, Vacancies, Faq, Reviews, LegalPages];
+export const Posts: CollectionConfig = {
+  slug: 'posts',
+  labels: { singular: 'Стаття', plural: 'Блог' },
+  admin: {
+    useAsTitle: 'title',
+    group: 'Контент',
+    defaultColumns: ['title', 'city', 'publishedAt', 'published'],
+    description: 'Статті розділу /blog. Адреса статті — /blog/<адреса>. Неопубліковані статті на сайті не показуються.',
+  },
+  defaultSort: '-publishedAt',
+  access: { ...publicRead, read: ({ req }) => (req.user ? true : { published: { equals: true } }) },
+  hooks: revalidateHooks,
+  fields: [
+    text('title', 'Заголовок', { required: true }),
+    {
+      name: 'slug',
+      label: 'Адреса (латиницею)',
+      type: 'text',
+      required: true,
+      unique: true,
+      index: true,
+      admin: { position: 'sidebar', description: 'Напр. podatky-pry-prodazhu-kvartyry. Лише латиниця, цифри і дефіс.' },
+      validate: (v: unknown) => (typeof v === 'string' && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(v) ? true : 'Лише малі латинські літери, цифри і дефіс'),
+    },
+    { name: 'published', label: 'Опубліковано', type: 'checkbox', defaultValue: false, admin: { position: 'sidebar' } },
+    { name: 'publishedAt', label: 'Дата публікації', type: 'date', required: true, defaultValue: () => new Date().toISOString(), admin: { position: 'sidebar', date: { pickerAppearance: 'dayOnly', displayFormat: 'd MMMM yyyy' } } },
+    {
+      name: 'city',
+      label: 'Місто',
+      type: 'select',
+      defaultValue: 'all',
+      options: [
+        { label: 'Загальне', value: 'all' },
+        { label: 'Київ', value: 'kyiv' },
+        { label: 'Вінниця', value: 'vin' },
+      ],
+      admin: { position: 'sidebar' },
+    },
+    {
+      name: 'topic',
+      label: 'Тема',
+      type: 'select',
+      defaultValue: 'buy',
+      options: [
+        { label: 'Купівля', value: 'buy' },
+        { label: 'Продаж', value: 'sell' },
+        { label: 'Ринок і ціни', value: 'market' },
+        { label: 'Іпотека', value: 'mortgage' },
+      ],
+      admin: { position: 'sidebar' },
+    },
+    { name: 'cover', label: 'Обкладинка', type: 'upload', relationTo: 'media', admin: { position: 'sidebar', description: 'Якщо не вибрати — підставиться фото за темою.' } },
+    area('excerpt', 'Короткий опис', { required: true, maxLength: 260, admin: { description: 'Показується в списку статей і в Google, якщо не заповнено SEO-опис.' } }),
+    { name: 'content', label: 'Текст статті', type: 'richText', localized: true, required: true },
+  ],
+};
+
+export const collections = [Users, Media, Offices, Team, Vacancies, Faq, Reviews, LegalPages, Posts];

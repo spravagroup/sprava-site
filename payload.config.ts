@@ -48,7 +48,7 @@ export default buildConfig({
   typescript: { outputFile: path.resolve(dirname, 'cms/payload-types.ts') },
   plugins: [
     seoPlugin({
-      collections: ['pages'],
+      collections: ['pages', 'posts'],
       globals: seoGlobals,
       uploadsCollection: 'media',
       tabbedUI: true,

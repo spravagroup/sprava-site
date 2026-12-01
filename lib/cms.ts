@@ -90,3 +90,27 @@ export async function seoMetadata(slug: 'home' | 'catalog' | 'exclusive' | 'abou
     openGraph: img ? { images: [img] } : undefined,
   };
 }
+
+export type PostCity = 'all' | 'kyiv' | 'vin';
+
+export const getPosts = cache(async (opts: { city?: PostCity | null; limit?: number; exclude?: number } = {}, locale: Locale = 'uk') => {
+  const p = await client();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const and: any[] = [{ published: { equals: true } }];
+  if (opts.city && opts.city !== 'all') and.push({ city: { in: [opts.city, 'all'] } });
+  if (opts.exclude) and.push({ id: { not_equals: opts.exclude } });
+  return (await p.find({ collection: 'posts', locale, sort: '-publishedAt', limit: opts.limit ?? 50, depth: 1, where: { and }, select: { content: false } })).docs;
+});
+
+export const getPost = cache(async (slug: string, locale: Locale = 'uk') => {
+  const p = await client();
+  return (await p.find({ collection: 'posts', locale, limit: 1, depth: 1, where: { and: [{ slug: { equals: slug } }, { published: { equals: true } }] } })).docs[0] ?? null;
+});
+
+const TOPIC_IMG: Record<string, string> = { sell: '/img/agent.jpg', buy: '/img/meeting.jpg', market: '/img/team.jpg', mortgage: '/img/meeting.jpg' };
+export const TOPIC_LABEL: Record<string, string> = { sell: 'Продаж', buy: 'Купівля', market: 'Ринок і ціни', mortgage: 'Іпотека' };
+export const CITY_LABEL: Record<string, string> = { all: 'Київ і Вінниця', kyiv: 'Київ', vin: 'Вінниця' };
+
+export function postCover(post: { cover?: number | Media | null; topic?: string | null }, size: 'card' | 'hero' = 'card') {
+  return mediaUrl(post.cover, size) ?? TOPIC_IMG[post.topic ?? 'buy'] ?? '/img/meeting.jpg';
+}

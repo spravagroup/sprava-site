@@ -75,6 +75,7 @@ export interface Config {
     faq: Faq;
     reviews: Review;
     pages: Page;
+    posts: Post;
     redirects: Redirect;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -91,6 +92,7 @@ export interface Config {
     faq: FaqSelect<false> | FaqSelect<true>;
     reviews: ReviewsSelect<false> | ReviewsSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
+    posts: PostsSelect<false> | PostsSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -368,6 +370,57 @@ export interface Page {
   createdAt: string;
 }
 /**
+ * Статті розділу /blog. Адреса статті — /blog/<адреса>. Неопубліковані статті на сайті не показуються.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "posts".
+ */
+export interface Post {
+  id: number;
+  title: string;
+  /**
+   * Напр. podatky-pry-prodazhu-kvartyry. Лише латиниця, цифри і дефіс.
+   */
+  slug: string;
+  published?: boolean | null;
+  publishedAt: string;
+  city?: ('all' | 'kyiv' | 'vin') | null;
+  topic?: ('buy' | 'sell' | 'market' | 'mortgage') | null;
+  /**
+   * Якщо не вибрати — підставиться фото за темою.
+   */
+  cover?: (number | null) | Media;
+  /**
+   * Показується в списку статей і в Google, якщо не заповнено SEO-опис.
+   */
+  excerpt: string;
+  content: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Якщо змінили адресу сторінки — додайте тут старий шлях і новий, щоб не втратити трафік і позиції в Google.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -443,6 +496,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'pages';
         value: number | Page;
+      } | null)
+    | ({
+        relationTo: 'posts';
+        value: number | Post;
       } | null)
     | ({
         relationTo: 'redirects';
@@ -637,6 +694,30 @@ export interface PagesSelect<T extends boolean = true> {
   title?: T;
   slug?: T;
   updatedLabel?: T;
+  content?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "posts_select".
+ */
+export interface PostsSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  published?: T;
+  publishedAt?: T;
+  city?: T;
+  topic?: T;
+  cover?: T;
+  excerpt?: T;
   content?: T;
   meta?:
     | T

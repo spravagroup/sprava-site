@@ -9,6 +9,7 @@ export const NAV = [
   { label: 'Наш підхід', href: '/nash-pidkhid' },
   { label: 'Про нас', href: '/pro-nas' },
   { label: "Кар'єра", href: '/kariera' },
+  { label: 'Блог', href: '/blog' },
   { label: 'Контакти', href: '/kontakty' },
 ];
 
