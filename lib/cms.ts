@@ -111,6 +111,21 @@ const TOPIC_IMG: Record<string, string> = { sell: '/img/agent.jpg', buy: '/img/m
 export const TOPIC_LABEL: Record<string, string> = { sell: 'Продаж', buy: 'Купівля', market: 'Ринок і ціни', mortgage: 'Іпотека' };
 export const CITY_LABEL: Record<string, string> = { all: 'Київ і Вінниця', kyiv: 'Київ', vin: 'Вінниця' };
 
-export function postCover(post: { cover?: number | Media | null; topic?: string | null }, size: 'card' | 'hero' = 'card') {
-  return mediaUrl(post.cover, size) ?? TOPIC_IMG[post.topic ?? 'buy'] ?? '/img/meeting.jpg';
+// Branded covers drawn for the first articles (public/img/blog/<slug>.jpg). A cover uploaded in the admin wins.
+const STATIC_COVERS = new Set([
+  'podatky-pry-prodazhu-kvartyry-2026',
+  'tsiny-na-kvartyry-vinnytsia-2026',
+  'tsiny-na-kvartyry-kyiv-lystopad-2026',
+  'yak-pereviryty-kvartyru-pered-kupivleyu',
+  'yak-pereviryty-zabudovnyka-novobudova',
+  'yeoselya-2026-umovy',
+]);
+
+export function postCover(post: { cover?: number | Media | null; topic?: string | null; slug?: string | null }, size: 'card' | 'hero' = 'card') {
+  return (
+    mediaUrl(post.cover, size) ??
+    (post.slug && STATIC_COVERS.has(post.slug) ? `/img/blog/${post.slug}.jpg` : null) ??
+    TOPIC_IMG[post.topic ?? 'buy'] ??
+    '/img/meeting.jpg'
+  );
 }
