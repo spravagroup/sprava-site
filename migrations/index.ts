@@ -3,6 +3,7 @@ import * as migration_20261130_160500_seed_content from './20261130_160500_seed_
 import * as migration_20261201_123012_blog_posts from './20261201_123012_blog_posts';
 import * as migration_20261201_124000_blog_seed from './20261201_124000_blog_seed';
 import * as migration_20261201_150339_team_phone from './20261201_150339_team_phone';
+import * as migration_20261201_151551_media_blob_key from './20261201_151551_media_blob_key';
 import * as migration_20261201_170500_team_yevtushenko from './20261201_170500_team_yevtushenko';
 
 export const migrations = [
@@ -32,8 +33,13 @@ export const migrations = [
     name: '20261201_150339_team_phone',
   },
   {
+    up: migration_20261201_151551_media_blob_key.up,
+    down: migration_20261201_151551_media_blob_key.down,
+    name: '20261201_151551_media_blob_key',
+  },
+  {
     up: migration_20261201_170500_team_yevtushenko.up,
     down: migration_20261201_170500_team_yevtushenko.down,
-    name: '20261201_170500_team_yevtushenko',
+    name: '20261201_170500_team_yevtushenko'
   },
 ];

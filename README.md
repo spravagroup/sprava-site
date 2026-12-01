@@ -18,4 +18,4 @@ cp .env.example .env.local   # DATABASE_URL на локальний Postgres, PA
 npx payload migrate
 npm run dev
 ```
-Змінили поля в `cms/`? `npx payload migrate:create <назва>` і закомітьте файл міграції.
+Змінили поля в `cms/`? `npm run migration -- <назва>` і закомітьте файл міграції. (Скрипт вмикає поля сховища Vercel Blob, інакше міграція загубить колонку `_objectkey` у `media`.)
