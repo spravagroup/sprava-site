@@ -20,7 +20,10 @@ export default buildConfig({
   secret: process.env.PAYLOAD_SECRET || '',
   admin: {
     user: 'users',
-    meta: { titleSuffix: ' · SPRAVA адмінка' },
+    meta: {
+      titleSuffix: ' · SPRAVA адмінка',
+      icons: [{ rel: 'icon', type: 'image/x-icon', url: '/favicon.ico' }],
+    },
     importMap: { baseDir: dirname },
   },
   i18n: { supportedLanguages: { uk, en }, fallbackLanguage: 'uk' },
