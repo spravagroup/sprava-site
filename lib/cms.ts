@@ -139,5 +139,6 @@ export const getAgentProfile = cache(async (phone: string) => {
   if (key.length < 9) return null;
   const p = await client();
   const docs = (await p.find({ collection: 'team', limit: 200, depth: 1, where: { phone: { exists: true } } })).docs;
-  return docs.find((d) => phoneKey(d.phone) === key) ?? null;
+  const matches = docs.filter((d) => phoneKey(d.phone) === key);
+  return matches.find((d) => d.photo) ?? matches[0] ?? null;
 });
