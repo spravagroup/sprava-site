@@ -129,17 +129,7 @@ export async function POST(req: Request) {
     const text = [`🟢 ${LABEL[kind]}`, `Телефон: ${phone}`, lead.name && `Ім'я: ${lead.name}`, ...details]
       .filter(Boolean)
       .join('\n');
-    tasks.push(
-      fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ chat_id: process.env.TELEGRAM_CHAT_ID, text }),
-        signal: AbortSignal.timeout(10000),
-      }).then(async (r) => {
-        // e.g. "chat not found" if the group was upgraded to a supergroup and its ID changed
-        if (!r.ok) throw new Error(`Telegram ${r.status}: ${(await r.text()).slice(0, 200)}`);
-      }),
-    );
+    tasks.push(sendTelegram(process.env.TELEGRAM_BOT_TOKEN, process.env.TELEGRAM_CHAT_ID, text));
   }
 
   if (tasks.length === 0) {
@@ -154,4 +144,25 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false }, { status: 502 });
   }
   return NextResponse.json({ ok: true });
+}
+
+/** Sends to the chat; if the group was upgraded to a supergroup, Telegram returns the new ID — retry there and log it. */
+async function sendTelegram(token: string, chatId: string, text: string): Promise<void> {
+  const send = (id: string | number) =>
+    fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ chat_id: id, text }),
+      signal: AbortSignal.timeout(10000),
+    });
+  let r = await send(chatId);
+  if (r.ok) return;
+  const body = (await r.json().catch(() => ({}))) as { description?: string; parameters?: { migrate_to_chat_id?: number } };
+  const moved = body.parameters?.migrate_to_chat_id;
+  if (moved) {
+    console.error(`Telegram group moved: set TELEGRAM_CHAT_ID=${moved} in Vercel`);
+    r = await send(moved);
+    if (r.ok) return;
+  }
+  throw new Error(`Telegram ${r.status}: ${body.description ?? ''}`);
 }
