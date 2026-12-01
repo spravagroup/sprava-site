@@ -17,6 +17,29 @@ const LABEL: Record<string, string> = {
 };
 const LIGAPRO_DEFAULT = 'https://128446.ligapro.ua/ostavit_zayavku/';
 
+// LigaPro's site form reads the body as Windows-1251, so the form is percent-encoded in that charset.
+const CP1251 = (() => {
+  const map = new Map<string, number>();
+  const decoded = new TextDecoder('windows-1251').decode(Uint8Array.from({ length: 128 }, (_, i) => i + 128));
+  [...decoded].forEach((ch, i) => map.set(ch, i + 128));
+  return map;
+})();
+const pct = (b: number) => '%' + b.toString(16).toUpperCase().padStart(2, '0');
+function cp1251Form(fields: Record<string, string>) {
+  const enc = (v: string) =>
+    [...v]
+      .map((ch) => {
+        const c = ch.codePointAt(0)!;
+        if (c < 128) return /[A-Za-z0-9*\-._]/.test(ch) ? ch : ch === ' ' ? '+' : pct(c);
+        const b = CP1251.get(ch);
+        return b === undefined ? '%3F' : pct(b);
+      })
+      .join('');
+  return Object.entries(fields)
+    .map(([k, v]) => `${k}=${enc(v)}`)
+    .join('&');
+}
+
 function ligaproUrl() {
   const v = process.env.LIGAPRO_LEAD_URL?.trim();
   if (v === 'off') return '';
@@ -68,7 +91,7 @@ export async function POST(req: Request) {
   const tasks: Promise<unknown>[] = [];
   const liga = ligaproUrl();
   if (liga) {
-    const form = new URLSearchParams({
+    const form = cp1251Form({
       fio: lead.name || 'Без імені',
       phone,
       email: '',
@@ -78,7 +101,7 @@ export async function POST(req: Request) {
       fetch(liga, {
         method: 'POST',
         headers: {
-          'content-type': 'application/x-www-form-urlencoded',
+          'content-type': 'application/x-www-form-urlencoded; charset=windows-1251',
           origin: new URL(liga).origin,
           referer: liga,
         },
