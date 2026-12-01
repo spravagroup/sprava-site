@@ -11,7 +11,7 @@ export function ExclusiveForm({ goals }: { goals: Goal[] }) {
   return (
     <div className="excl-form dark">
       <h2 style={{ fontSize: 26, letterSpacing: '-0.04em' }}>{cur.title}</h2>
-      <LeadForm kind="exclusive" submitLabel={cur.button} dark extra={{ goal: cur.key }}>
+      <LeadForm kind="exclusive" submitLabel={cur.button} dark extra={{ goal: cur.label || cur.key }}>
         <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
           <legend className="field" style={{ marginBottom: 8 }}>
             Мені потрібно
