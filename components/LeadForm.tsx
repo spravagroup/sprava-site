@@ -1,4 +1,5 @@
 'use client';
+import { track } from '@/lib/track';
 import { useState } from 'react';
 import Link from 'next/link';
 
@@ -54,7 +55,7 @@ export function LeadForm({
       });
       if (!res.ok) throw new Error(String(res.status));
       setState('done');
-      (window as any).dataLayer?.push({ event: 'lead_submit', lead_kind: kind });
+      track('generate_lead', { lead_kind: kind });
     } catch {
       setState('error');
       setError('Не вдалося надіслати. Спробуйте ще раз або зателефонуйте нам.');

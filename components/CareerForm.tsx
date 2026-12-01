@@ -1,4 +1,5 @@
 'use client';
+import { track } from '@/lib/track';
 import Link from 'next/link';
 import { useState } from 'react';
 import { Icon } from './Icon';
@@ -22,7 +23,7 @@ export function CareerForm({ roles, cities }: { roles: string[]; cities: string[
       const res = await fetch('/api/career', { method: 'POST', body: fd });
       if (!res.ok) throw new Error(String(res.status));
       setState('done');
-      (window as any).dataLayer?.push({ event: 'career_submit' });
+      track('career_submit');
     } catch {
       fail('Не вдалося надіслати. Спробуйте ще раз.');
     }
