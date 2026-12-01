@@ -3,7 +3,8 @@ import Link from 'next/link';
 import { ConsultButton } from '@/components/Consult';
 import { Accent, HeroMedia } from '@/components/HeroMedia';
 import { Icon, Mark } from '@/components/Icon';
-import { getGlobal, getOffices, getTeam, mapUrl, mediaUrl, seoMetadata } from '@/lib/cms';
+import { getGlobal, getOffices, getTeam, mapUrl, mediaUrl, phoneKey, seoMetadata } from '@/lib/cms';
+import { getOffers, type Offer } from '@/lib/feed';
 import team from '@/public/img/team.jpg';
 
 export const generateMetadata = () =>
@@ -14,7 +15,12 @@ export const generateMetadata = () =>
   });
 
 export default async function About() {
-  const [g, people, offices] = await Promise.all([getGlobal('about'), getTeam(), getOffices()]);
+  const [g, people, offices, offers] = await Promise.all([
+    getGlobal('about'),
+    getTeam(),
+    getOffices(),
+    getOffers().catch(() => [] as Offer[]),
+  ]);
   return (
     <>
       <section className="dark hero" aria-labelledby="about-title">
@@ -114,8 +120,9 @@ export default async function About() {
               {people.map((m) => {
                 const photo = mediaUrl(m.photo, 'card');
                 const office = typeof m.office === 'object' ? m.office : null;
-                return (
-                  <li key={m.id} className="card card-static">
+                const agent = agentLink(m.name, m.phone, offers);
+                const inner = (
+                  <>
                     <span className="card-img team-ph" style={{ aspectRatio: '4 / 5' }}>
                       {photo ? <Image src={photo} alt={m.name} fill sizes="300px" /> : <Icon name="user" size={56} stroke={1.5} />}
                     </span>
@@ -127,7 +134,25 @@ export default async function About() {
                         {m.role}
                         {office ? ` · ${office.city}` : ''}
                       </span>
+                      {agent && (
+                        <span className="card-meta" style={{ color: 'var(--forest)', fontWeight: 500 }}>
+                          Об'єкти агента ({agent.count}) →
+                        </span>
+                      )}
                     </span>
+                  </>
+                );
+                return (
+                  <li key={m.id} style={{ display: 'flex' }}>
+                    {agent ? (
+                      <Link href={agent.href} className="card" style={{ flex: 1 }}>
+                        {inner}
+                      </Link>
+                    ) : (
+                      <div className="card card-static" style={{ flex: 1 }}>
+                        {inner}
+                      </div>
+                    )}
                   </li>
                 );
               })}
@@ -174,4 +199,27 @@ export default async function About() {
       </section>
     </>
   );
+}
+
+const nameKey = (v?: string | null) =>
+  (v ?? '').toLowerCase().replace(/['’ʼ`]/g, '').split(/\s+/).filter(Boolean).sort().join(' ');
+
+/** Link to the catalog filtered by this person's LigaPro agent name: matched by name, or else by phone. */
+function agentLink(name: string, phone: string | null | undefined, offers: Offer[]) {
+  const named = offers.filter((o) => o.agent.name);
+  let agentName = named.find((o) => nameKey(o.agent.name) === nameKey(name))?.agent.name;
+  const key = phoneKey(phone);
+  if (!agentName && key.length === 9) {
+    const counts = new Map<string, number>();
+    for (const o of named) if (phoneKey(o.agent.phone) === key) counts.set(o.agent.name, (counts.get(o.agent.name) ?? 0) + 1);
+    agentName = [...counts].sort((x, y) => y[1] - x[1])[0]?.[0];
+  }
+  if (!agentName) return null;
+  const mine = named.filter((o) => o.agent.name === agentName);
+  if (!mine.length) return null;
+  const onlyRent = mine.every((o) => o.deal === 'rent');
+  return {
+    count: mine.filter((o) => o.deal === (onlyRent ? 'rent' : 'sale')).length,
+    href: `/nerukhomist?agent=${encodeURIComponent(agentName)}${onlyRent ? '&deal=rent' : ''}`,
+  };
 }
