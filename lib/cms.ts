@@ -124,7 +124,7 @@ const STATIC_COVERS = new Set([
 export function postCover(post: { cover?: number | Media | null; topic?: string | null; slug?: string | null }, size: 'card' | 'hero' = 'card') {
   return (
     mediaUrl(post.cover, size) ??
-    (post.slug && STATIC_COVERS.has(post.slug) ? `/img/blog/${post.slug}.jpg` : null) ??
+    (post.slug && STATIC_COVERS.has(post.slug) ? `/img/blog/${post.slug}-v2.jpg` : null) ??
     TOPIC_IMG[post.topic ?? 'buy'] ??
     '/img/meeting.jpg'
   );
