@@ -95,7 +95,7 @@ export async function POST(req: Request) {
       fio: lead.name || 'Без імені',
       phone,
       email: '',
-      zay_text: [`Заявка з сайту spravagroup.com.ua — ${LABEL[kind]}`, ...details].join('\n'),
+      zay_text: [`Заявка з сайту spravagroup.com.ua — ${LABEL[kind]}`, ...details].join(' | '),
     });
     tasks.push(
       fetch(liga, {
