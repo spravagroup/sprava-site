@@ -1,9 +1,27 @@
 import { NextResponse } from 'next/server';
 
-// Leads go to a Google Sheets web-app URL (LEADS_WEBHOOK_URL) until LigaPro confirms it accepts leads by API.
-// TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID optionally duplicate each lead into a Telegram chat.
+// Each lead goes to every configured destination:
+// - LigaPro CRM: posted to the agency's LigaPro site form (/ostavit_zayavku/), which LigaPro files under
+//   «Сервіси → Заявки (ліди)». Production uses the agency's account by default; LIGAPRO_LEAD_URL overrides it
+//   (set it to "off" to disable). Preview and local builds send nothing unless LIGAPRO_LEAD_URL is set.
+// - Google Sheets web-app URL (LEADS_WEBHOOK_URL + LEADS_WEBHOOK_SECRET).
+// - Telegram chat (TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID).
 
 const KINDS = new Set(['consult', 'callback', 'exclusive', 'contact', 'career']);
+const LABEL: Record<string, string> = {
+  consult: 'Консультація',
+  callback: "Зворотний дзвінок по об'єкту",
+  exclusive: 'Ексклюзивне представництво',
+  contact: 'Форма контактів',
+  career: 'Кар’єра',
+};
+const LIGAPRO_DEFAULT = 'https://128446.ligapro.ua/ostavit_zayavku/';
+
+function ligaproUrl() {
+  const v = process.env.LIGAPRO_LEAD_URL?.trim();
+  if (v === 'off') return '';
+  return v || (process.env.VERCEL_ENV === 'production' ? LIGAPRO_DEFAULT : '');
+}
 const recent = new Map<string, number>();
 
 const clip = (v: unknown, n = 500) => String(v ?? '').trim().slice(0, n);
@@ -40,7 +58,38 @@ export async function POST(req: Request) {
     referer: clip(req.headers.get('referer'), 300),
   };
 
+  const details = [
+    lead.goal && `Задача: ${lead.goal}`,
+    lead.objectId && `Об'єкт №${lead.objectId}`,
+    lead.message && `Повідомлення: ${lead.message}`,
+    `Сторінка: ${lead.page || lead.referer}`,
+  ].filter(Boolean);
+
   const tasks: Promise<unknown>[] = [];
+  const liga = ligaproUrl();
+  if (liga) {
+    const form = new URLSearchParams({
+      fio: lead.name || 'Без імені',
+      phone,
+      email: '',
+      zay_text: [`Заявка з сайту spravagroup.com.ua — ${LABEL[kind]}`, ...details].join('\n'),
+    });
+    tasks.push(
+      fetch(liga, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/x-www-form-urlencoded',
+          origin: new URL(liga).origin,
+          referer: liga,
+        },
+        body: form,
+        redirect: 'manual',
+        signal: AbortSignal.timeout(10000),
+      }).then((r) => {
+        if (r.status >= 400) throw new Error(`LigaPro ${r.status}`);
+      }),
+    );
+  }
   if (process.env.LEADS_WEBHOOK_URL) {
     tasks.push(
       fetch(process.env.LEADS_WEBHOOK_URL, {
@@ -54,22 +103,7 @@ export async function POST(req: Request) {
     );
   }
   if (process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID) {
-    const label: Record<string, string> = {
-      consult: 'Консультація',
-      callback: "Зворотний дзвінок по об'єкту",
-      exclusive: 'Ексклюзивне представництво',
-      contact: 'Форма контактів',
-      career: 'Кар’єра',
-    };
-    const text = [
-      `🟢 ${label[kind]}`,
-      `Телефон: ${phone}`,
-      lead.name && `Ім'я: ${lead.name}`,
-      lead.goal && `Задача: ${lead.goal}`,
-      lead.objectId && `Об'єкт №${lead.objectId}`,
-      lead.message && `Повідомлення: ${lead.message}`,
-      `Сторінка: ${lead.page}`,
-    ]
+    const text = [`🟢 ${LABEL[kind]}`, `Телефон: ${phone}`, lead.name && `Ім'я: ${lead.name}`, ...details]
       .filter(Boolean)
       .join('\n');
     tasks.push(

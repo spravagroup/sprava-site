@@ -8,7 +8,7 @@ Next.js (App Router) + адмінка Payload CMS, деплой на Vercel. О�
 - **Міграції**: `migrations/`. На кожному деплої `npm run build` спочатку виконує `payload migrate`. Друга міграція заповнює адмінку стартовими текстами.
 - `lib/feed.ts` — фід LigaPro (номер об'єкта = `internal-id` у CRM), копія тримається 15 хв.
 - `app/(frontend)` — сайт, `app/(payload)` — адмінка й API Payload.
-- `app/(frontend)/api/lead`, `api/career` — форми → Google Sheets (`LEADS_WEBHOOK_URL`, скрипт у `scripts/google-sheets.gs`) і за бажанням Telegram.
+- `app/(frontend)/api/lead` — заявки → LigaPro («Сервіси → Заявки (ліди)», на проді за замовчуванням, `LIGAPRO_LEAD_URL` перевизначає), Google Sheets (`LEADS_WEBHOOK_URL`, скрипт у `scripts/google-sheets.gs`) і за бажанням Telegram. `api/career` — анкети кандидатів → Google Sheets.
 - Кольори бренду — CSS-змінні на початку `app/(frontend)/globals.css`.
 
 ## Локально
