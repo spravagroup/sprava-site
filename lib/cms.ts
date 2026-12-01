@@ -129,3 +129,15 @@ export function postCover(post: { cover?: number | Media | null; topic?: string 
     '/img/meeting.jpg'
   );
 }
+
+/** Last 9 digits: the same number written as 380…, +380…, 0… matches. */
+export const phoneKey = (v?: string | null) => (v ?? '').replace(/\D/g, '').slice(-9);
+
+/** Team member whose phone matches a LigaPro agent phone (any team member, shown on the site or not). */
+export const getAgentProfile = cache(async (phone: string) => {
+  const key = phoneKey(phone);
+  if (key.length < 9) return null;
+  const p = await client();
+  const docs = (await p.find({ collection: 'team', limit: 200, depth: 1, where: { phone: { exists: true } } })).docs;
+  return docs.find((d) => phoneKey(d.phone) === key) ?? null;
+});

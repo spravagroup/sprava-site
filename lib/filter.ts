@@ -10,6 +10,8 @@ export type Filters = {
   q: string;
   sort: 'new' | 'cheap' | 'expensive';
   page: number;
+  /** Agent name exactly as in LigaPro: only this agent's objects (the phone is shared with unnamed objects, so it can't be the key). */
+  agent: string;
 };
 
 type SP = Record<string, string | string[] | undefined>;
@@ -31,6 +33,7 @@ export function parseFilters(sp: SP): Filters {
     q: one(sp.q).trim().slice(0, 60),
     sort: pick(one(sp.sort), ['new', 'cheap', 'expensive'] as const, 'new'),
     page: Math.max(1, Math.min(100, Number(one(sp.page)) || 1)),
+    agent: one(sp.agent).trim().slice(0, 80),
   };
 }
 
@@ -38,6 +41,7 @@ export function applyFilters(all: Offer[], f: Filters) {
   const q = f.q.toLowerCase();
   let list = all.filter((o) => {
     if (f.city !== 'all' && o.region !== f.city) return false;
+    if (f.agent && o.agent.name !== f.agent) return false;
     if (o.deal !== f.deal) return false;
     if (f.kind !== 'all' && o.kind !== f.kind) return false;
     if (f.rooms !== 'all') {
@@ -60,6 +64,7 @@ export function applyFilters(all: Offer[], f: Filters) {
 export function toQuery(f: Partial<Filters>) {
   const p = new URLSearchParams();
   if (f.city && f.city !== 'all') p.set('city', f.city);
+  if (f.agent) p.set('agent', f.agent);
   if (f.deal && f.deal !== 'sale') p.set('deal', f.deal);
   if (f.kind && f.kind !== 'all') p.set('kind', f.kind);
   if (f.rooms && f.rooms !== 'all') p.set('rooms', f.rooms);

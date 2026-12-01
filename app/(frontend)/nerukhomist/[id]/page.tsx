@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Icon } from '@/components/Icon';
 import { LeadForm } from '@/components/LeadForm';
 import { CopyId, Gallery, ShareButton } from '@/components/ObjectActions';
-import { KIND_LABEL, getOffer, type Offer } from '@/lib/feed';
+import { KIND_LABEL, getOffer, getOffers, type Offer } from '@/lib/feed';
 import { dateUk, m2, place, price, pricePerM2, shortTitle, sotky } from '@/lib/format';
-import { getOffices, getSettings, officeForRegion } from '@/lib/cms';
+import { getAgentProfile, getOffices, getSettings, mediaUrl, officeForRegion } from '@/lib/cms';
 import { SITE, phonePretty, telHref, viberHref } from '@/lib/site';
 
 export const revalidate = 900;
@@ -50,6 +51,9 @@ export default async function ObjectPage({ params }: P) {
   if (!o) notFound();
   const title = shortTitle(o);
   const agentPhone = (o.agent.name && o.agent.phone) || s.phone;
+  const profile = o.agent.name && o.agent.phone ? await getAgentProfile(o.agent.phone) : null;
+  const agentPhoto = mediaUrl(profile?.photo, 'card');
+  const agentObjects = o.agent.name ? (await getOffers()).filter((x) => x.deal === o.deal && x.agent.name === o.agent.name).length : 0;
   const office = officeForRegion(offices, o.region);
   const ld = {
     '@context': 'https://schema.org',
@@ -129,17 +133,28 @@ export default async function ObjectPage({ params }: P) {
               {pricePerM2(o) && <span className="muted" style={{ fontSize: 14 }}>{pricePerM2(o)}</span>}
               <hr />
               <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
-                <span className="avatar" aria-hidden="true">
-                  {(o.agent.name || 'SPRAVA')
-                    .split(' ')
-                    .map((w) => w[0])
-                    .join('')
-                    .slice(0, 2)}
-                </span>
+                {agentPhoto ? (
+                  <span className="avatar avatar-photo" aria-hidden="true">
+                    <Image src={agentPhoto} alt="" fill sizes="56px" />
+                  </span>
+                ) : (
+                  <span className="avatar" aria-hidden="true">
+                    {(o.agent.name || 'SPRAVA')
+                      .split(' ')
+                      .map((w) => w[0])
+                      .join('')
+                      .slice(0, 2)}
+                  </span>
+                )}
                 <span className="stack" style={{ gap: 2 }}>
                   <span className="muted" style={{ fontSize: 13 }}>Агент об&apos;єкта</span>
                   <span style={{ fontWeight: 500 }}>{o.agent.name || 'Менеджер SPRAVA'}</span>
                   {agentPhone && <span className="muted" style={{ fontSize: 14 }}>{phonePretty(agentPhone)}</span>}
+                  {agentObjects > 1 && (
+                    <Link href={`/nerukhomist?agent=${encodeURIComponent(o.agent.name)}${o.deal === 'rent' ? '&deal=rent' : ''}`} style={{ fontSize: 14 }}>
+                      Усі об&apos;єкти агента ({agentObjects})
+                    </Link>
+                  )}
                 </span>
               </div>
               {agentPhone && (

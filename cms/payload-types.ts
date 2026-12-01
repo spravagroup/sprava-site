@@ -262,7 +262,11 @@ export interface Team {
   role: string;
   office?: (number | null) | Office;
   /**
-   * Вертикальне, бажано в одному стилі з іншими
+   * За цим номером сайт знаходить агента в об'єктах із LigaPro: показує фото і кнопку «Усі об'єкти агента». Формат будь-який, напр. +380 63 851 48 85.
+   */
+  phone?: string | null;
+  /**
+   * Вертикальне або квадратне, обличчя по центру. Показується в команді та на картках об'єктів агента.
    */
   photo?: (number | null) | Media;
   active?: boolean | null;
@@ -642,6 +646,7 @@ export interface TeamSelect<T extends boolean = true> {
   name?: T;
   role?: T;
   office?: T;
+  phone?: T;
   photo?: T;
   active?: T;
   order?: T;

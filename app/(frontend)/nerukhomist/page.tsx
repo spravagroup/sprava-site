@@ -58,6 +58,16 @@ export default async function Catalog({ searchParams }: { searchParams: Promise<
             </Link>
           ))}
         </nav>
+        {f.agent && (
+          <div className="agent-filter">
+            <span>
+              Об&apos;єкти агента: <strong>{f.agent}</strong>
+            </span>
+            <Link href={`/nerukhomist${toQuery({ ...f, agent: '', page: 1 })}`} scroll={false}>
+              Показати всі об&apos;єкти
+            </Link>
+          </div>
+        )}
         <FilterForm key={JSON.stringify(f)} f={f} />
         <p className="muted" aria-live="polite" style={{ margin: 0 }}>
           Знайдено {list.length} {plural(list.length)}

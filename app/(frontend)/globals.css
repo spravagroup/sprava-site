@@ -330,3 +330,8 @@ select.input { padding: 0 12px; }
 .post-body table { border-collapse: collapse; width: 100%; font-size: 16px; }
 .post-body th, .post-body td { border: 1px solid var(--line); padding: 10px 12px; text-align: left; vertical-align: top; }
 .post-cta { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; background: var(--forest); color: #fff; border-radius: var(--radius); padding: 32px; }
+
+/* Agent photo and catalog filter by agent */
+.avatar-photo { position: relative; overflow: hidden; background: var(--pale); }
+.avatar-photo img { object-fit: cover; }
+.agent-filter { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; background: var(--pale); border-radius: 16px; padding: 14px 20px; }

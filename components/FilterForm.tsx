@@ -45,6 +45,7 @@ export function FilterForm({ f }: { f: Filters }) {
       }}
     >
       {f.city !== 'all' && <input type="hidden" name="city" value={f.city} />}
+      {f.agent && <input type="hidden" name="agent" value={f.agent} />}
       <label className="field search">
         <span className="sr-only">Пошук за номером об&apos;єкта, вулицею або районом</span>
         <span className="search-box">
