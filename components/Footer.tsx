@@ -14,7 +14,13 @@ export async function Footer() {
         <div className="footer-top">
           <div className="stack" style={{ gap: 10, maxWidth: 300 }}>
             <img src="/img/logo-light.svg" alt="SPRAVA Property Group" width={149} height={40} />
-            {s.tagline && <span style={{ marginTop: 8 }}>{s.tagline}</span>}
+            {s.tagline && (
+              <span style={{ marginTop: 8 }}>
+                {s.tagline.split(/(?<=[.!?])\s+/).map((line, i) => (
+                  <span key={i} style={{ display: 'block' }}>{line}</span>
+                ))}
+              </span>
+            )}
           </div>
           <div className="stack" style={{ gap: 10 }}>
             {s.phone && (
