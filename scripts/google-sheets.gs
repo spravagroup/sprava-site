@@ -1,26 +1,35 @@
 /**
- * SPRAVA — приймання заявок із сайту в Google-таблицю.
+ * SPRAVA — приймання заявок і анкет із сайту в Google-таблицю «SPRAVA — заявки з сайту»
+ * (акаунт агенції spravaproperty@gmail.com). Працює як окремий проєкт Apps Script
+ * «SPRAVA — заявки з сайту (не видаляти)», розгорнутий як вебзастосунок
+ * (виконується від імені агенції, доступ «Усі»). Його адреса — у Vercel: LEADS_WEBHOOK_URL.
  *
- * Як підключити (робиться в Google-акаунті агенції):
- * 1. Створіть Google-таблицю «SPRAVA — заявки з сайту».
- * 2. Розширення → Apps Script, вставте цей код замість наявного, збережіть.
- * 3. У рядку SECRET нижче впишіть будь-який довгий випадковий рядок.
- * 4. Розгорнути → Нове розгортання → тип «Вебзастосунок»:
- *    «Виконувати як: Я», «Хто має доступ: Будь-хто». Скопіюйте URL вебзастосунку.
- * 5. У Vercel → Settings → Environment Variables додайте
- *    LEADS_WEBHOOK_URL = скопійований URL і LEADS_WEBHOOK_SECRET = той самий рядок, що в SECRET.
+ * Як розгорнути заново: новий проєкт Apps Script → вставити цей код → вписати SHEET_ID таблиці →
+ * запустити setup() (дати дозволи) → Ввести в дію → Веб-додаток → нову адресу /exec у LEADS_WEBHOOK_URL.
+ * SECRET порожній: захистом є сама адреса вебзастосунку. Якщо захочете ключ — впишіть однаковий рядок
+ * тут і в LEADS_WEBHOOK_SECRET у Vercel.
  */
-const SECRET = 'ЗАМІНІТЬ_НА_ВИПАДКОВИЙ_РЯДОК';
+const SECRET = '';
+const SHEET_ID = '1np_V9Tw7rmHZTsLnA1qiUKJpik762Kr6j3df7ggHYN0';
 const RESUME_FOLDER = 'SPRAVA — резюме кандидатів';
 
 const LEAD_HEADERS = ['Дата', 'Тип', 'Телефон', "Ім'я", 'Задача', "№ об'єкта", 'Повідомлення', 'Сторінка'];
 const CANDIDATE_HEADERS = ['Дата', "Ім'я", 'Телефон', 'Місто', 'Посада', 'Досвід', 'Резюме', 'Джерело'];
 const KIND = { consult: 'Консультація', callback: "Дзвінок по об'єкту", exclusive: 'Ексклюзив', contact: 'Контакти' };
 
+// Запустіть один раз: створює аркуші та папку для резюме і запитує дозволи.
+function setup() {
+  const ss = SpreadsheetApp.openById(SHEET_ID);
+  sheet(ss, 'Заявки', LEAD_HEADERS);
+  sheet(ss, 'Кандидати', CANDIDATE_HEADERS);
+  folder();
+  ss.getSheets().forEach(function (s) { if (s.getLastRow() === 0 && ss.getSheets().length > 2) ss.deleteSheet(s); });
+}
+
 function doPost(e) {
   const d = JSON.parse(e.postData.contents);
   if (d.secret !== SECRET) return json({ ok: false });
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = SpreadsheetApp.openById(SHEET_ID);
   const date = Utilities.formatDate(new Date(d.date || Date.now()), 'Europe/Kyiv', 'dd.MM.yyyy HH:mm');
   if (d.kind === 'career') {
     let link = '';
