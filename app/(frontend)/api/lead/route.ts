@@ -135,6 +135,9 @@ export async function POST(req: Request) {
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ chat_id: process.env.TELEGRAM_CHAT_ID, text }),
         signal: AbortSignal.timeout(10000),
+      }).then(async (r) => {
+        // e.g. "chat not found" if the group was upgraded to a supergroup and its ID changed
+        if (!r.ok) throw new Error(`Telegram ${r.status}: ${(await r.text()).slice(0, 200)}`);
       }),
     );
   }
@@ -145,6 +148,7 @@ export async function POST(req: Request) {
   }
   const results = await Promise.allSettled(tasks);
   const failed = results.filter((r) => r.status === 'rejected');
+  if (failed.length) console.error('Lead destination failed', failed.map((r) => String((r as PromiseRejectedResult).reason)));
   if (failed.length === results.length) {
     console.error('Lead delivery failed', failed, lead);
     return NextResponse.json({ ok: false }, { status: 502 });
