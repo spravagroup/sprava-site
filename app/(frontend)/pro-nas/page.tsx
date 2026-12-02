@@ -189,12 +189,18 @@ export default async function About() {
         </section>
       )}
 
-      <section className="dark" aria-label="Консультація">
-        <div className="wrap closing">
-          <h2 className="h2" style={{ maxWidth: 720, fontSize: 'clamp(32px, 3.6vw, 52px)' }}>
-            <Accent title={g.closingTitle} accent={g.closingAccent} />
+      <section className="wrap section" aria-label="Консультація">
+        <div className="closing-panel">
+          <Mark className="cp-mark" color="var(--forest)" />
+          <h2 className="h2">
+            {g.closingTitle} {g.closingAccent && <span style={{ display: 'block' }}>{g.closingAccent}</span>}
           </h2>
-          <ConsultButton className="btn btn-lime btn-lg" />
+          <ConsultButton className="btn btn-primary btn-lg btn-arrow">
+            Безкоштовна консультація{' '}
+            <span className="arr">
+              <Icon name="arrow" size={18} />
+            </span>
+          </ConsultButton>
         </div>
       </section>
     </>

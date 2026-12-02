@@ -6,14 +6,24 @@ import { NAV, phonePretty, telHref } from '@/lib/site';
 import { ConsultButton } from './Consult';
 import { Icon } from './Icon';
 
+/** Pages that open with a dark hero: the header blends into it. */
+const DARK_HEAD = ['/', '/pro-nas', '/kariera', '/nash-pidkhid', '/spilna-sprava'];
+
 export function Header({ phone }: { phone: string }) {
   const path = usePathname();
-  const dark = path === '/';
+  const dark = DARK_HEAD.includes(path);
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   useEffect(() => setOpen(false), [path]);
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 8);
+    on();
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, []);
 
   return (
-    <header className={`header${dark ? ' dark' : ''}${open ? ' open' : ''}`}>
+    <header className={`header${dark ? ' dark' : ''}${open ? ' open' : ''}${scrolled ? ' scrolled' : ''}`}>
       <div className="wrap header-in">
         <Link href="/" className="logo" aria-label="SPRAVA Property Group — на головну">
           <img src={dark ? '/img/logo-light.svg' : '/img/logo.svg'} alt="SPRAVA Property Group" width={149} height={40} />

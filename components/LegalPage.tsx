@@ -8,11 +8,13 @@ export async function LegalPage({ slug }: { slug: string }) {
   if (!page) notFound();
   return (
     <section className="section" style={{ paddingTop: 56 }}>
-      <div className="wrap">
-        <article className="legal">
+      <div className="wrap stack" style={{ gap: 40 }}>
+        <div className="page-title">
           <p className="eyebrow">Документ</p>
           <h1 className="h2">{page.title}</h1>
-          {page.updatedLabel && <p className="muted">Редакція від {page.updatedLabel}</p>}
+          {page.updatedLabel && <p className="muted" style={{ margin: 0 }}>Редакція від {page.updatedLabel}</p>}
+        </div>
+        <article className="legal">
           <RichText data={page.content} disableContainer />
         </article>
       </div>

@@ -4,6 +4,7 @@ import { ConsultProvider } from '@/components/Consult';
 import { CookieConsent } from '@/components/CookieConsent';
 import { Footer } from '@/components/Footer';
 import { Header, MobileBar } from '@/components/Header';
+import { Reveal } from '@/components/Reveal';
 import { getSettings } from '@/lib/cms';
 import { SITE } from '@/lib/site';
 
@@ -30,6 +31,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <Header phone={s.phone} />
           <main id="main">{children}</main>
           <Footer />
+          <Reveal />
           <MobileBar phone={s.phone} />
           <CookieConsent />
         </ConsultProvider>

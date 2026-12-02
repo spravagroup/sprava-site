@@ -48,7 +48,7 @@ export default async function Catalog({ searchParams }: { searchParams: Promise<
   return (
     <section className="section" style={{ paddingTop: 56 }} aria-labelledby="catalog-title">
       <div className="wrap stack" style={{ gap: 28 }}>
-        <div className="stack" style={{ gap: 16 }}>
+        <div className="page-title">
           <p className="eyebrow">Каталог</p>
           <h1 id="catalog-title" className="h2">
             {g.title}

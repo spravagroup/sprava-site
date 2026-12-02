@@ -28,7 +28,7 @@ export default async function Contacts() {
     <>
       <section className="section" style={{ paddingTop: 56 }} aria-labelledby="contacts-title">
         <div className="wrap stack" style={{ gap: 32 }}>
-          <div className="stack" style={{ gap: 16 }}>
+          <div className="page-title">
             <p className="eyebrow">Контакти</p>
             <h1 id="contacts-title" className="h2">
               {g.title}
