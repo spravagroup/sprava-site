@@ -26,7 +26,7 @@ export const getOffices = cache(async (locale: Locale = 'uk') => {
 
 export const getTeam = cache(async (locale: Locale = 'uk') => {
   const p = await client();
-  return (await p.find({ collection: 'team', locale, sort: 'order', limit: 100, depth: 1, where: { active: { equals: true } } })).docs;
+  return (await p.find({ collection: 'team', locale, sort: 'order', limit: 100, depth: 1, where: { active: { equals: true }, showOnAbout: { not_equals: false } } })).docs;
 });
 
 export const getVacancies = cache(async (locale: Locale = 'uk') => {

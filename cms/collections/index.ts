@@ -59,7 +59,7 @@ export const Offices: CollectionConfig = {
 export const Team: CollectionConfig = {
   slug: 'team',
   labels: { singular: 'Співробітник', plural: 'Команда' },
-  admin: { useAsTitle: 'name', group: 'Компанія', defaultColumns: ['name', 'role', 'office', 'active'] },
+  admin: { useAsTitle: 'name', group: 'Компанія', defaultColumns: ['name', 'role', 'office', 'active', 'showOnAbout'] },
   defaultSort: 'order',
   access: publicRead,
   hooks: revalidateHooks,
@@ -74,7 +74,20 @@ export const Team: CollectionConfig = {
       admin: { description: 'За цим номером сайт знаходить агента в об\'єктах із LigaPro: показує фото і кнопку «Усі об\'єкти агента». Формат будь-який, напр. +380 63 851 48 85.' },
     },
     { name: 'photo', label: 'Фото', type: 'upload', relationTo: 'media', admin: { description: 'Вертикальне або квадратне, обличчя по центру. Показується в команді та на картках об\'єктів агента.' } },
-    { name: 'active', label: 'Показувати на сайті', type: 'checkbox', defaultValue: true, admin: { position: 'sidebar' } },
+    {
+      name: 'active',
+      label: 'Працює в агенції',
+      type: 'checkbox',
+      defaultValue: true,
+      admin: { position: 'sidebar', description: 'Зніміть, коли людина більше не працює: зникне з сайту і втратить вхід для агента.' },
+    },
+    {
+      name: 'showOnAbout',
+      label: 'Показувати в «Про нас»',
+      type: 'checkbox',
+      defaultValue: true,
+      admin: { position: 'sidebar', description: 'Зніміть, щоб сховати з розділу «Про нас». Вхід для агента і фото на його об\'єктах залишаються.' },
+    },
     order,
     {
       type: 'collapsible',

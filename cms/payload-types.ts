@@ -188,6 +188,7 @@ export interface Media {
    * Що зображено — для доступності й SEO.
    */
   alt: string;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -269,7 +270,14 @@ export interface Team {
    * Вертикальне або квадратне, обличчя по центру. Показується в команді та на картках об'єктів агента.
    */
   photo?: (number | null) | Media;
+  /**
+   * Зніміть, коли людина більше не працює: зникне з сайту і втратить вхід для агента.
+   */
   active?: boolean | null;
+  /**
+   * Зніміть, щоб сховати з розділу «Про нас». Вхід для агента і фото на його об'єктах залишаються.
+   */
+  showOnAbout?: boolean | null;
   /**
    * Менше число — вище в списку
    */
@@ -589,6 +597,7 @@ export interface UsersSelect<T extends boolean = true> {
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -657,6 +666,7 @@ export interface TeamSelect<T extends boolean = true> {
   phone?: T;
   photo?: T;
   active?: T;
+  showOnAbout?: T;
   order?: T;
   agentPassword?: T;
   shareCode?: T;
