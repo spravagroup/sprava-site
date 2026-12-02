@@ -22,7 +22,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false }, { status: 400 });
   }
   const key = phoneKey(String(body.phone ?? '').slice(0, 30));
-  const password = String(body.password ?? '').slice(0, 200);
+  const password = String(body.password ?? '').trim().slice(0, 200);
 
   let agent: { id: number | string; name: string } | null = null;
   if (key.length === 9 && password) {
