@@ -6,7 +6,7 @@ import { useState } from 'react';
 const digits = (v: FormDataEntryValue | null) => String(v ?? '').replace(/[^\d+]/g, '');
 
 /** «Спільна SPRAVA»: a partner recommends an owner. Sends to /api/lead as kind "referral". */
-export function ReferralForm({ cities, goals }: { cities: string[]; goals: string[] }) {
+export function ReferralForm({ cities }: { cities: string[] }) {
   const [state, setState] = useState<'idle' | 'sending' | 'done' | 'error'>('idle');
   const [error, setError] = useState('');
 
@@ -32,11 +32,9 @@ export function ReferralForm({ cities, goals }: { cities: string[]; goals: strin
           kind: 'referral',
           partnerName: fd.get('partnerName') ?? '',
           partnerPhone,
-          name: fd.get('name') ?? '',
           phone,
           city: fd.get('city') ?? '',
-          goal: fd.get('goal') ?? '',
-          message: fd.get('message') ?? '',
+          goal: 'Продаж',
           website: fd.get('website') ?? '',
           page: location.pathname,
         }),
@@ -53,7 +51,7 @@ export function ReferralForm({ cities, goals }: { cities: string[]; goals: strin
     return (
       <div role="status" className="stack" style={{ gap: 12 }}>
         <strong style={{ fontSize: 22, fontWeight: 500, letterSpacing: '-0.03em' }}>Дякуємо! Рекомендацію отримали.</strong>
-        <p className="form-msg">Менеджер зв&apos;яжеться з власником протягом робочого дня, а вам повідомить, як іде справа.</p>
+        <p className="form-msg">Зателефонуємо власнику протягом робочого дня, а вам напишемо, як іде справа.</p>
         <button type="button" className="btn btn-outline btn-sm" style={{ alignSelf: 'flex-start' }} onClick={() => setState('idle')}>
           Порекомендувати ще одного
         </button>
@@ -63,7 +61,6 @@ export function ReferralForm({ cities, goals }: { cities: string[]; goals: strin
 
   return (
     <form onSubmit={onSubmit} className="stack" style={{ gap: 14 }} noValidate>
-      <p className="form-legend">Ви</p>
       <div className="form-row">
         <label className="field">
           Ваше ім&apos;я
@@ -74,42 +71,26 @@ export function ReferralForm({ cities, goals }: { cities: string[]; goals: strin
           <input className="input" name="partnerPhone" type="tel" inputMode="tel" autoComplete="tel" placeholder="+380" required />
         </label>
       </div>
-      <p className="form-legend">Власник</p>
       <div className="form-row">
-        <label className="field">
-          Ім&apos;я власника
-          <input className="input" name="name" autoComplete="off" />
-        </label>
         <label className="field">
           Телефон власника
           <input className="input" name="phone" type="tel" inputMode="tel" autoComplete="off" placeholder="+380" required />
         </label>
-      </div>
-      <div className="form-row">
-        <label className="field">
-          Місто
-          <select className="input" name="city" defaultValue={cities[0]}>
-            {cities.map((c) => (
-              <option key={c}>{c}</option>
+        <fieldset className="field seg">
+          <legend>Місто</legend>
+          <div>
+            {cities.map((c, i) => (
+              <label key={c}>
+                <input type="radio" name="city" value={c} defaultChecked={i === 0} />
+                <span>{c}</span>
+              </label>
             ))}
-          </select>
-        </label>
-        <label className="field">
-          Що потрібно
-          <select className="input" name="goal" defaultValue={goals[0]}>
-            {goals.map((g) => (
-              <option key={g}>{g}</option>
-            ))}
-          </select>
-        </label>
+          </div>
+        </fieldset>
       </div>
-      <label className="field">
-        Коментар (необов&apos;язково)
-        <textarea className="input" name="message" rows={3} placeholder="Що продає, район, коли зручно дзвонити" />
-      </label>
       <label className="check">
         <input type="checkbox" name="consent" value="1" />
-        <span>Власник знає про рекомендацію й погодився, щоб SPRAVA йому зателефонувала</span>
+        <span>Власник погодився на дзвінок від SPRAVA</span>
       </label>
       <label className="hp" aria-hidden="true">
         Сайт
@@ -124,8 +105,7 @@ export function ReferralForm({ cities, goals }: { cities: string[]; goals: strin
         </p>
       )}
       <p className="consent">
-        Натискаючи кнопку, ви погоджуєтесь з <Link href="/polityka-konfidentsiinosti">політикою конфіденційності</Link> і{' '}
-        <a href="#rules">правилами програми</a>.
+        Натискаючи кнопку, ви погоджуєтесь з <Link href="/polityka-konfidentsiinosti">політикою конфіденційності</Link>.
       </p>
     </form>
   );
