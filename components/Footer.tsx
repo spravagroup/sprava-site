@@ -57,6 +57,7 @@ export async function Footer() {
             <Link href="/polityka-konfidentsiinosti">Політика конфіденційності</Link>
             <Link href="/umovy-vykorystannia">Умови використання</Link>
             <Link href="/cookies">Налаштування cookies</Link>
+            <Link href="/agent">Вхід для агентів</Link>
           </span>
         </div>
       </div>

@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload';
+import { hashPassword, isHashed, newShareCode } from '../../lib/agent-password';
 import { area, order, text } from '../fields';
 import { revalidateHooks } from '../revalidate';
 
@@ -75,6 +76,43 @@ export const Team: CollectionConfig = {
     { name: 'photo', label: 'Фото', type: 'upload', relationTo: 'media', admin: { description: 'Вертикальне або квадратне, обличчя по центру. Показується в команді та на картках об\'єктів агента.' } },
     { name: 'active', label: 'Показувати на сайті', type: 'checkbox', defaultValue: true, admin: { position: 'sidebar' } },
     order,
+    {
+      type: 'collapsible',
+      label: 'Вхід для агента',
+      admin: { initCollapsed: true },
+      fields: [
+        {
+          name: 'agentPassword',
+          label: 'Пароль агента',
+          type: 'text',
+          access: { read: loggedIn },
+          admin: {
+            description:
+              'Агент входить на сайті (spravagroup.com.ua/agent) за своїм телефоном і цим паролем, щоб надсилати об\'єкти клієнтам від себе. Введіть новий пароль (від 6 символів) і збережіть — він зашифрується. Порожньо = вхід вимкнено.',
+          },
+          hooks: {
+            beforeChange: [
+              ({ value }) => {
+                if (typeof value !== 'string' || !value.trim()) return null;
+                return isHashed(value) ? value : hashPassword(value.trim());
+              },
+            ],
+          },
+          validate: (v: unknown) => {
+            const s = typeof v === 'string' ? v.trim() : '';
+            return !s || s.startsWith('scrypt$') || s.length >= 6 || 'Пароль — щонайменше 6 символів';
+          },
+        },
+        {
+          name: 'shareCode',
+          label: 'Код у посиланнях',
+          type: 'text',
+          access: { read: loggedIn },
+          admin: { readOnly: true, description: 'Створюється сам. Його бачить клієнт у посиланні від агента.' },
+          hooks: { beforeChange: [({ value }) => (typeof value === 'string' && value ? value : newShareCode())] },
+        },
+      ],
+    },
   ],
 };
 

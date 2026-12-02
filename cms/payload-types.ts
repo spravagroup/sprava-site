@@ -274,6 +274,14 @@ export interface Team {
    * Менше число — вище в списку
    */
   order?: number | null;
+  /**
+   * Агент входить на сайті (spravagroup.com.ua/agent) за своїм телефоном і цим паролем, щоб надсилати об'єкти клієнтам від себе. Введіть новий пароль (від 6 символів) і збережіть — він зашифрується. Порожньо = вхід вимкнено.
+   */
+  agentPassword?: string | null;
+  /**
+   * Створюється сам. Його бачить клієнт у посиланні від агента.
+   */
+  shareCode?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -650,6 +658,8 @@ export interface TeamSelect<T extends boolean = true> {
   photo?: T;
   active?: T;
   order?: T;
+  agentPassword?: T;
+  shareCode?: T;
   updatedAt?: T;
   createdAt?: T;
 }

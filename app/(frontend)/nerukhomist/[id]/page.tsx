@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
+import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
+import { AgentShareBar, RememberAgent } from '@/components/AgentShare';
 import { Icon } from '@/components/Icon';
 import { LeadForm } from '@/components/LeadForm';
 import { CopyId, Gallery, ShareButton } from '@/components/ObjectActions';
@@ -9,10 +11,11 @@ import { KIND_LABEL, getOffer, getOffers, type Offer } from '@/lib/feed';
 import { dateUk, m2, place, price, pricePerM2, shortTitle, sotky } from '@/lib/format';
 import { getAgentProfile, getOffices, getSettings, mediaUrl, officeForRegion } from '@/lib/cms';
 import { SITE, phonePretty, telHref, viberHref } from '@/lib/site';
+import { REF_COOKIE, agentFromCode } from '@/lib/agent-session';
 
 export const revalidate = 900;
 
-type P = { params: Promise<{ id: string }> };
+type P = { params: Promise<{ id: string }>; searchParams?: Promise<Record<string, string | string[] | undefined>> };
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const o = await getOffer((await params).id);
@@ -46,14 +49,22 @@ function specs(o: Offer): [string, string][] {
   return rows.filter((r): r is [string, string] => Boolean(r[1]));
 }
 
-export default async function ObjectPage({ params }: P) {
+export default async function ObjectPage({ params, searchParams }: P) {
   const [o, s, offices] = await Promise.all([getOffer((await params).id), getSettings(), getOffices()]);
   if (!o) notFound();
   const title = shortTitle(o);
-  const agentPhone = (o.agent.name && o.agent.phone) || s.phone;
-  const profile = o.agent.name && o.agent.phone ? await getAgentProfile(o.agent.phone) : null;
+
+  // A client who came by an agent's link (?a=code, remembered in a cookie) sees that agent's contacts,
+  // whoever the object belongs to in the CRM.
+  const a = (await searchParams)?.a;
+  const linkCode = typeof a === 'string' ? a : undefined;
+  const ref = await agentFromCode(linkCode ?? (await cookies()).get(REF_COOKIE)?.value);
+
+  const agentName = ref ? ref.name : o.agent.name;
+  const agentPhone = ref ? ref.phone || s.phone : (o.agent.name && o.agent.phone) || s.phone;
+  const profile = ref ?? (o.agent.name && o.agent.phone ? await getAgentProfile(o.agent.phone) : null);
   const agentPhoto = mediaUrl(profile?.photo, 'card');
-  const agentObjects = o.agent.name ? (await getOffers()).filter((x) => x.deal === o.deal && x.agent.name === o.agent.name).length : 0;
+  const agentObjects = !ref && o.agent.name ? (await getOffers()).filter((x) => x.deal === o.deal && x.agent.name === o.agent.name).length : 0;
   const office = officeForRegion(offices, o.region);
   const ld = {
     '@context': 'https://schema.org',
@@ -75,6 +86,9 @@ export default async function ObjectPage({ params }: P) {
           <span aria-hidden="true">/</span>
           <span>{o.locality}</span>
         </nav>
+
+        {ref && linkCode && <RememberAgent code={linkCode} />}
+        <AgentShareBar objectId={o.id} title={`${title} — ${price(o)}`} />
 
         <header className="obj-head">
           <div className="stack" style={{ gap: 12 }}>
@@ -139,7 +153,7 @@ export default async function ObjectPage({ params }: P) {
                   </span>
                 ) : (
                   <span className="avatar" aria-hidden="true">
-                    {(o.agent.name || 'SPRAVA')
+                    {(agentName || 'SPRAVA')
                       .split(' ')
                       .map((w) => w[0])
                       .join('')
@@ -147,8 +161,8 @@ export default async function ObjectPage({ params }: P) {
                   </span>
                 )}
                 <span className="stack" style={{ gap: 2 }}>
-                  <span className="muted" style={{ fontSize: 13 }}>Агент об&apos;єкта</span>
-                  <span style={{ fontWeight: 500 }}>{o.agent.name || 'Менеджер SPRAVA'}</span>
+                  <span className="muted" style={{ fontSize: 13 }}>{ref ? 'Ваш агент' : 'Агент об\u2019єкта'}</span>
+                  <span style={{ fontWeight: 500 }}>{agentName || 'Менеджер SPRAVA'}</span>
                   {agentPhone && <span className="muted" style={{ fontSize: 14 }}>{phonePretty(agentPhone)}</span>}
                   {agentObjects > 1 && (
                     <Link href={`/nerukhomist?agent=${encodeURIComponent(o.agent.name)}${o.deal === 'rent' ? '&deal=rent' : ''}`} style={{ fontSize: 14 }}>
@@ -178,7 +192,7 @@ export default async function ObjectPage({ params }: P) {
               )}
               <hr />
               <h2 style={{ fontSize: 18, letterSpacing: '-0.02em' }}>Замовити зворотний дзвінок</h2>
-              <LeadForm kind="callback" objectId={o.id} submitLabel="Передзвоніть мені" />
+              <LeadForm kind="callback" objectId={o.id} submitLabel="Передзвоніть мені" extra={ref ? { agentRef: ref.name } : undefined} />
             </div>
             {office && (
               <p className="muted" style={{ fontSize: 14, margin: '12px 4px 0' }}>

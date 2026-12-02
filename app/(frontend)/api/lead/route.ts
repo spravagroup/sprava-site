@@ -79,12 +79,14 @@ export async function POST(req: Request) {
     goal: clip(body.goal, 40),
     objectId: clip(body.objectId, 20),
     page: clip(body.page, 200),
+    agentRef: clip(body.agentRef, 80),
     referer: clip(req.headers.get('referer'), 300),
   };
 
   const details = [
     lead.goal && `Задача: ${lead.goal}`,
     lead.objectId && `Об'єкт №${lead.objectId}`,
+    lead.agentRef && `Клієнт прийшов за посиланням агента: ${lead.agentRef}`,
     lead.message && `Повідомлення: ${lead.message}`,
     `Сторінка: ${lead.page || lead.referer}`,
   ].filter(Boolean);
