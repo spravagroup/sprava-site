@@ -1,7 +1,7 @@
 import { LeadForm } from '@/components/LeadForm';
 import { Offices } from '@/components/Offices';
 import { getGlobal, getOffices, getSettings, mapUrl, seoMetadata } from '@/lib/cms';
-import { SITE } from '@/lib/site';
+import { SITE, phonePretty, telHref, viberHref } from '@/lib/site';
 
 export const generateMetadata = () =>
   seoMetadata('contacts', {
@@ -57,6 +57,28 @@ export default async function Contacts() {
               {g.formTitle}
             </h2>
             {g.formLead && <p className="lead">{g.formLead}</p>}
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 8 }}>
+              {s.phone && (
+                <a className="btn btn-primary" href={telHref(s.phone)} data-track="phone">
+                  {phonePretty(s.phone)}
+                </a>
+              )}
+              {s.viber && (
+                <a className="btn btn-outline" href={viberHref(s.viber)} data-track="viber">
+                  Viber
+                </a>
+              )}
+              {s.telegram && (
+                <a className="btn btn-outline" href={s.telegram} target="_blank" rel="noopener" data-track="telegram">
+                  Telegram
+                </a>
+              )}
+              {s.email && (
+                <a className="btn btn-outline" href={`mailto:${s.email}`} data-track="email">
+                  {s.email}
+                </a>
+              )}
+            </div>
           </div>
           <div className="form-card">
             <LeadForm kind="contact" submitLabel="Надіслати" fields={['name', 'phone', 'message']} />
