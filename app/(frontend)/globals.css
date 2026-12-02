@@ -378,3 +378,31 @@ select.input { padding: 0 12px; }
 .seg span { flex: 1; display: flex; align-items: center; justify-content: center; border-radius: 9px; font-size: 15px; color: var(--graphite); cursor: pointer; }
 .seg input:checked + span { background: var(--forest); color: #fff; }
 .seg input:focus-visible + span { outline: 2px solid var(--forest); outline-offset: 2px; }
+.ref-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 56px; }
+.ref-cab > :first-child { flex: 1 1 340px; }
+.ref-soon { display: inline-block; margin-left: 8px; padding: 3px 10px; border-radius: 999px; background: var(--lime); color: var(--forest); font-size: 11px; letter-spacing: 0.1em; vertical-align: 1px; }
+.ref-mock { flex: 1 1 400px; min-width: 0; max-width: 520px; background: #fff; border-radius: 24px; box-shadow: 0 24px 60px rgba(24, 26, 24, .12); padding: 28px; display: flex; flex-direction: column; gap: 22px; }
+.ref-mock-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.ref-mock-head > span:first-child { display: flex; flex-direction: column; gap: 2px; }
+.ref-mock-head strong { font-size: 22px; font-weight: 500; letter-spacing: -0.03em; }
+.ref-mock-head small { font-size: 14px; color: var(--muted); }
+.ref-mock-badge { background: var(--lime); color: var(--forest); font-size: 13px; font-weight: 500; padding: 6px 12px; border-radius: 999px; white-space: nowrap; }
+.ref-stages { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.ref-stages li { position: relative; display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 14px; padding: 10px 0; font-size: 16px; }
+.ref-stages li::before { content: ''; position: absolute; left: 13px; top: -10px; height: 20px; width: 2px; background: var(--forest); }
+.ref-stages li:first-child::before { display: none; }
+.ref-stages li.next::before, .ref-stages li.now::before { background: var(--line); }
+.ref-stages li.now::before { background: var(--forest); }
+.ref-stages .dot { position: relative; z-index: 1; width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; }
+.ref-stages .done .dot { background: var(--forest); color: var(--lime); }
+.ref-stages .now .dot { background: #fff; box-shadow: inset 0 0 0 2px var(--forest); }
+.ref-stages .now .dot::after { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--forest); animation: refPulse 1.6s ease-in-out infinite; }
+.ref-stages .next .dot { background: var(--pale); box-shadow: inset 0 0 0 2px var(--line); }
+.ref-stages .t { color: var(--graphite); }
+.ref-stages .now .t { font-weight: 500; }
+.ref-stages .next .t { color: var(--muted); }
+.ref-stages .d { font-size: 13px; color: var(--muted); }
+.ref-mock-foot { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; }
+.ref-mock-foot strong { color: var(--forest); font-size: 28px; font-weight: 500; letter-spacing: -0.03em; }
+@keyframes refPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .4; transform: scale(.7); } }
+@media (prefers-reduced-motion: reduce) { .ref-stages .now .dot::after { animation: none; } }

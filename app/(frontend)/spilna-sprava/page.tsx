@@ -18,6 +18,15 @@ const STEPS = [
   { t: 'Ви отримуєте 10%', d: 'Від нашої винагороди, одразу після угоди.' },
 ];
 
+const STAGES: { t: string; d?: string; state: 'done' | 'now' | 'next' }[] = [
+  { t: 'Рекомендацію отримано', d: '2 грудня', state: 'done' },
+  { t: 'Розмова з власником', d: '3 грудня', state: 'done' },
+  { t: 'Договір з власником', d: '6 грудня', state: 'done' },
+  { t: 'Об’єкт у продажу', d: '12 переглядів', state: 'now' },
+  { t: 'Угода', state: 'next' },
+  { t: 'Виплата вам', state: 'next' },
+];
+
 const PROMISES = ['Без внесків і рівнів', 'Тільки зі згоди власника', 'Статус на кожному етапі'];
 
 const FAQ: FaqItem[] = [
@@ -66,6 +75,42 @@ export default async function SpilnaSprava() {
               </li>
             ))}
           </ol>
+        </div>
+      </section>
+
+      <section className="section pale" aria-labelledby="cab-title">
+        <div className="wrap ref-cab">
+          <div className="stack" style={{ gap: 16 }}>
+            <p className="eyebrow">
+              Особистий кабінет <span className="ref-soon">скоро</span>
+            </p>
+            <h2 id="cab-title" className="h2">
+              Кожен етап — у вас на екрані
+            </h2>
+            <p className="lead">Бачите, де ваша справа зараз і скільки отримаєте. Без дзвінків «ну що там?».</p>
+          </div>
+          <div className="ref-mock" aria-label="Приклад кабінету партнера">
+            <div className="ref-mock-head">
+              <span>
+                <strong>Справа #1042</strong>
+                <small>Квартира · Вінниця</small>
+              </span>
+              <span className="ref-mock-badge">У продажу</span>
+            </div>
+            <ol className="ref-stages">
+              {STAGES.map((st) => (
+                <li key={st.t} className={st.state}>
+                  <span className="dot">{st.state === 'done' && <Icon name="check" size={14} />}</span>
+                  <span className="t">{st.t}</span>
+                  {st.d && <span className="d">{st.d}</span>}
+                </li>
+              ))}
+            </ol>
+            <div className="ref-mock-foot">
+              <span>Ваша винагорода</span>
+              <strong>≈ 10 000 ₴</strong>
+            </div>
+          </div>
         </div>
       </section>
 
