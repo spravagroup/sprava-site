@@ -3,6 +3,7 @@ import { Faq, faqJsonLd } from '@/components/Faq';
 import { Accent, HeroMedia } from '@/components/HeroMedia';
 import { HowWeWork } from '@/components/HowWeWork';
 import { Icon } from '@/components/Icon';
+import ReviewsRow from '@/components/ReviewsRow';
 import { getFaq, getGlobal, getReviews, getSettings, seoMetadata } from '@/lib/cms';
 import team from '@/public/img/team.jpg';
 
@@ -81,22 +82,7 @@ export default async function Home() {
                 </a>
               )}
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 20 }}>
-              {reviews.map((r) => (
-                <figure key={r.id} className="review" style={{ margin: 0 }}>
-                  <span style={{ display: 'flex', gap: 2, color: 'var(--forest)' }} aria-label="Оцінка 5 з 5">
-                    {[0, 1, 2, 3, 4].map((i) => (
-                      <Icon key={i} name="star" size={18} fill />
-                    ))}
-                  </span>
-                  <blockquote style={{ margin: 0, fontSize: 17, lineHeight: 1.6, color: 'var(--body)', flexGrow: 1 }}>{r.text}</blockquote>
-                  <figcaption style={{ display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: 14, color: 'var(--muted)' }}>
-                    <span style={{ fontWeight: 500, color: 'var(--graphite)' }}>{r.name}</span>
-                    <span>{r.tag}</span>
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
+            <ReviewsRow reviews={reviews.map((r) => ({ id: r.id, name: r.name, tag: r.tag, text: r.text }))} />
           </div>
         </section>
       )}
