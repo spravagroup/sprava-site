@@ -4,17 +4,30 @@ import { mediaUrl } from '@/lib/cms';
 import { Mark } from './Icon';
 
 /** Hero photo: the one uploaded in the admin, otherwise the brandbook picture. */
-export function HeroMedia({ media, fallback, fallbackAlt }: { media?: number | Media | null; fallback: StaticImageData; fallbackAlt: string }) {
+export function HeroMedia({
+  media,
+  fallback,
+  fallbackAlt,
+  alt: altShape = false,
+  children,
+}: {
+  media?: number | Media | null;
+  fallback: StaticImageData;
+  fallbackAlt: string;
+  alt?: boolean;
+  children?: React.ReactNode;
+}) {
   const url = mediaUrl(media ?? null, 'hero');
   const alt = (typeof media === 'object' && media?.alt) || fallbackAlt;
   return (
-    <div className="hero-media">
+    <div className={`hero-media${altShape ? ' alt' : ''}`}>
       {url ? (
         <Image src={url} alt={alt} fill priority sizes="(max-width: 900px) 100vw, 50vw" style={{ objectFit: 'cover', borderRadius: 24 }} />
       ) : (
         <Image src={fallback} alt={fallbackAlt} fill priority sizes="(max-width: 900px) 100vw, 50vw" style={{ objectFit: 'cover', borderRadius: 24 }} placeholder="blur" />
       )}
       <Mark className="hero-mark" />
+      {children}
     </div>
   );
 }
