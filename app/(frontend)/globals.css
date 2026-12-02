@@ -366,9 +366,9 @@ select.input { padding: 0 12px; }
 .ref-steps-n { width: 56px; height: 56px; border-radius: 50%; background: var(--forest); color: var(--lime); display: inline-flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 500; margin-bottom: 8px; }
 .ref-steps-t { font-size: clamp(24px, 2.2vw, 30px); font-weight: 500; letter-spacing: -0.03em; }
 .ref-steps-d { font-size: 17px; line-height: 1.5; color: var(--body); }
-.ref-promises { list-style: none; margin: 0 auto; padding-top: 36px; padding-bottom: 36px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 32px; }
-.ref-promises li { display: inline-flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 500; color: #fff; }
-.ref-promises li svg { color: var(--lime); }
+.ref-trust { list-style: none; margin: -8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.ref-trust li { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--soft); }
+.ref-trust li svg { color: var(--lime); }
 .ref-form-wrap { display: flex; flex-direction: column; gap: 32px; max-width: 680px; }
 .seg { border: 0; margin: 0; padding: 0; min-width: 0; }
 .seg legend { padding: 0; margin-bottom: 6px; }

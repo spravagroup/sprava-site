@@ -27,7 +27,7 @@ const STAGES: { t: string; d?: string; state: 'done' | 'now' | 'next' }[] = [
   { t: 'Виплата вам', state: 'next' },
 ];
 
-const PROMISES = ['Без внесків і рівнів', 'Тільки зі згоди власника', 'Статус на кожному етапі'];
+const PROMISES = ['Без внесків', 'Тільки зі згоди власника', 'Виплата після угоди'];
 
 const FAQ: FaqItem[] = [
   { q: 'Скільки це в гривнях?', a: 'Винагорода агенції 100 000 грн → ваші 10 000 грн. Точну суму назвемо до виплати.' },
@@ -54,6 +54,13 @@ export default async function SpilnaSprava() {
             <a href="#recommend" className="btn btn-lime btn-lg" style={{ alignSelf: 'flex-start' }}>
               Порекомендувати власника <Icon name="arrow" size={18} />
             </a>
+            <ul className="ref-trust">
+              {PROMISES.map((p) => (
+                <li key={p}>
+                  <Icon name="check" size={16} /> {p}
+                </li>
+              ))}
+            </ul>
           </div>
           <div className="ref-big" aria-label="Приклад: 10 000 гривень за одну рекомендацію">
             <Mark className="ref-big-mark" />
@@ -112,16 +119,6 @@ export default async function SpilnaSprava() {
             </div>
           </div>
         </div>
-      </section>
-
-      <section className="dark" aria-label="Гарантії">
-        <ul className="wrap ref-promises">
-          {PROMISES.map((p) => (
-            <li key={p}>
-              <Icon name="check" size={20} /> {p}
-            </li>
-          ))}
-        </ul>
       </section>
 
       <section id="recommend" className="section pale" aria-labelledby="rec-title">
