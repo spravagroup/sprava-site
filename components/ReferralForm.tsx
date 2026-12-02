@@ -76,7 +76,7 @@ export function ReferralForm({ cities }: { cities: string[] }) {
           Телефон власника
           <input className="input" name="phone" type="tel" inputMode="tel" autoComplete="off" placeholder="+380" required />
         </label>
-        <fieldset className="field seg">
+        <fieldset className="field seg-radio">
           <legend>Місто</legend>
           <div>
             {cities.map((c, i) => (
