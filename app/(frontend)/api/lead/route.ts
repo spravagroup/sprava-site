@@ -8,13 +8,14 @@ import { sendTelegram } from '@/lib/telegram';
 // - Google Sheets web-app URL (LEADS_WEBHOOK_URL + LEADS_WEBHOOK_SECRET).
 // - Telegram chat (TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID).
 
-const KINDS = new Set(['consult', 'callback', 'exclusive', 'contact', 'career']);
+const KINDS = new Set(['consult', 'callback', 'exclusive', 'contact', 'career', 'referral']);
 const LABEL: Record<string, string> = {
   consult: 'Консультація',
   callback: "Зворотний дзвінок по об'єкту",
   exclusive: 'Ексклюзивне представництво',
   contact: 'Форма контактів',
   career: 'Кар’єра',
+  referral: 'Рекомендація «Спільна SPRAVA»',
 };
 const LIGAPRO_DEFAULT = 'https://128446.ligapro.ua/ostavit_zayavku/';
 
@@ -80,10 +81,19 @@ export async function POST(req: Request) {
     objectId: clip(body.objectId, 20),
     page: clip(body.page, 200),
     agentRef: clip(body.agentRef, 80),
+    city: clip(body.city, 40),
+    partnerName: clip(body.partnerName, 120),
+    partnerPhone: clip(body.partnerPhone, 20).replace(/[^\d+]/g, ''),
     referer: clip(req.headers.get('referer'), 300),
   };
 
+  if (kind === 'referral' && lead.partnerPhone.replace(/\D/g, '').length < 10) {
+    return NextResponse.json({ ok: false, error: 'invalid' }, { status: 422 });
+  }
+
   const details = [
+    lead.partnerPhone && `Партнер «Спільна SPRAVA»: ${lead.partnerName || 'без імені'}, ${lead.partnerPhone}`,
+    lead.city && `Місто: ${lead.city}`,
     lead.goal && `Задача: ${lead.goal}`,
     lead.objectId && `Об'єкт №${lead.objectId}`,
     lead.agentRef && `Клієнт прийшов за посиланням агента: ${lead.agentRef}`,
