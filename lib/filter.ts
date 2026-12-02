@@ -37,8 +37,24 @@ export function parseFilters(sp: SP): Filters {
   };
 }
 
+/**
+ * An object number as pasted from the CRM: digits with any separators ("213-417-095", "№ 213 417 095").
+ * Returns the digits, or null when the query has letters or too few digits to be a number.
+ */
+export function objectNumber(q: string): string | null {
+  if (/[\p{L}]/u.test(q)) return null;
+  const digits = q.replace(/\D/g, '');
+  return digits.length >= 6 && digits.length <= 24 ? digits : null;
+}
+
+/** The object a pasted number points at: the exact id, or an id inside a longer number. */
+export function findByNumber<T extends { id: string }>(all: T[], digits: string): T | undefined {
+  return all.find((o) => o.id === digits) ?? all.find((o) => o.id.length >= 6 && digits.includes(o.id));
+}
+
 export function applyFilters(all: Offer[], f: Filters) {
   const q = f.q.toLowerCase();
+  const num = objectNumber(f.q);
   let list = all.filter((o) => {
     if (f.city !== 'all' && o.region !== f.city) return false;
     if (f.agent && o.agent.name !== f.agent) return false;
@@ -52,7 +68,9 @@ export function applyFilters(all: Offer[], f: Filters) {
     if ((f.min || f.max) && o.currency !== 'USD') return false;
     if (f.min && o.price < f.min) return false;
     if (f.max && o.price > f.max) return false;
-    if (q && !`${o.id} ${o.title} ${o.locality} ${o.district} ${o.address}`.toLowerCase().includes(q)) return false;
+    if (num) {
+      if (o.id !== num && !num.includes(o.id)) return false;
+    } else if (q && !`${o.id} ${o.title} ${o.locality} ${o.district} ${o.address}`.toLowerCase().includes(q)) return false;
     return true;
   });
   if (f.sort !== 'new') {

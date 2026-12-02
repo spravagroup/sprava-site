@@ -5,7 +5,7 @@ import { FilterForm } from '@/components/FilterForm';
 import { OfferCard } from '@/components/OfferCard';
 import { getGlobal, seoMetadata } from '@/lib/cms';
 import { getOffers } from '@/lib/feed';
-import { applyFilters, parseFilters, toQuery } from '@/lib/filter';
+import { applyFilters, findByNumber, objectNumber, parseFilters, toQuery } from '@/lib/filter';
 
 export const revalidate = 900;
 
@@ -34,8 +34,11 @@ export default async function Catalog({ searchParams }: { searchParams: Promise<
   const f = parseFilters(await searchParams);
   const [all, g] = await Promise.all([getOffers(), getGlobal('catalog')]);
 
-  // Agents search by CRM number: an exact number opens the object straight away.
-  if (/^\d{6,12}$/.test(f.q) && all.some((o) => o.id === f.q)) redirect(`/nerukhomist/${f.q}`);
+  // Agents paste the CRM number, often with dashes or spaces: any number that points at an object
+  // opens it straight away, whatever the other filters say.
+  const num = objectNumber(f.q);
+  const hit = num ? findByNumber(all, num) : undefined;
+  if (hit) redirect(`/nerukhomist/${hit.id}`);
 
   const list = applyFilters(all, f);
   const pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
