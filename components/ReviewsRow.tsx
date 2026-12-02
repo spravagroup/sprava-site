@@ -1,13 +1,23 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Icon } from './Icon';
 
 type Review = { id: string | number; name: string; tag?: string | null; text: string };
 
 function ReviewCard({ r }: { r: Review }) {
   const [open, setOpen] = useState(false);
-  const long = r.text.length > 220;
+  const [long, setLong] = useState(false);
+  const text = useRef<HTMLQuoteElement>(null);
+  useEffect(() => {
+    const check = () => {
+      const el = text.current;
+      if (el && !el.classList.contains('open')) setLong(el.scrollHeight > el.clientHeight + 2);
+    };
+    check();
+    window.addEventListener('resize', check);
+    return () => window.removeEventListener('resize', check);
+  }, []);
   return (
     <figure className="review" style={{ margin: 0 }}>
       <span style={{ display: 'flex', gap: 2, color: 'var(--forest)' }} aria-label="Оцінка 5 з 5">
@@ -15,7 +25,7 @@ function ReviewCard({ r }: { r: Review }) {
           <Icon key={i} name="star" size={16} fill />
         ))}
       </span>
-      <blockquote className={'review-text' + (open ? ' open' : '')}>{r.text}</blockquote>
+      <blockquote ref={text} className={'review-text' + (open ? ' open' : '')}>{r.text}</blockquote>
       {long && (
         <button type="button" className="review-more" onClick={() => setOpen(!open)}>
           {open ? 'Згорнути' : 'Читати повністю'}
