@@ -7,6 +7,7 @@ export function AgentLoginForm() {
   const router = useRouter();
   const [state, setState] = useState<'idle' | 'sending' | 'error'>('idle');
   const [error, setError] = useState('');
+  const [show, setShow] = useState(false);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -33,7 +34,27 @@ export function AgentLoginForm() {
       </label>
       <label className="stack" style={{ gap: 6 }}>
         <span className="muted" style={{ fontSize: 14 }}>Пароль</span>
-        <input className="input" name="password" type="password" autoComplete="current-password" required />
+        <span style={{ position: 'relative', display: 'block' }}>
+          <input
+            className="input"
+            name="password"
+            type={show ? 'text' : 'password'}
+            autoComplete="current-password"
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
+            required
+            style={{ paddingRight: 110 }}
+          />
+          <button
+            type="button"
+            onClick={() => setShow((v) => !v)}
+            aria-pressed={show}
+            style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', border: 0, background: 'none', color: 'var(--forest)', fontSize: 14, fontWeight: 500, padding: '8px 10px', cursor: 'pointer' }}
+          >
+            {show ? 'Сховати' : 'Показати'}
+          </button>
+        </span>
       </label>
       {state === 'error' && (
         <p role="alert" style={{ color: '#9b2c2c', margin: 0, fontSize: 14 }}>
