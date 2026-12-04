@@ -27,8 +27,6 @@ const TARGETS = [
   'main .vacancies > li',
   'main .cities > *',
   'main .office',
-  '.footer .f-top',
-  '.footer .f-cols > *',
 ].join(',');
 
 export function Reveal() {
@@ -44,7 +42,7 @@ export function Reveal() {
           io.unobserve(e.target);
         }
       },
-      { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+      { rootMargin: '0px', threshold: 0.01 },
     );
     const vh = window.innerHeight;
     for (const el of els) {
@@ -56,7 +54,16 @@ export function Reveal() {
       el.classList.add('rv');
       io.observe(el);
     }
-    return () => io.disconnect();
+    // Near the bottom of the page some blocks can't scroll far enough to trigger: show whatever is left.
+    const onScroll = () => {
+      if (window.innerHeight + window.scrollY < document.documentElement.scrollHeight - 200) return;
+      document.querySelectorAll('.rv:not(.rv-in)').forEach((el) => el.classList.add('rv-in'));
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      io.disconnect();
+      window.removeEventListener('scroll', onScroll);
+    };
   }, [path]);
   return null;
 }
