@@ -9,18 +9,20 @@ export function HeroMedia({
   fallback,
   fallbackAlt,
   alt: altShape = false,
+  shape,
   children,
 }: {
   media?: number | Media | null;
   fallback: StaticImageData;
   fallbackAlt: string;
   alt?: boolean;
+  shape?: 'br';
   children?: React.ReactNode;
 }) {
   const url = mediaUrl(media ?? null, 'hero');
   const alt = (typeof media === 'object' && media?.alt) || fallbackAlt;
   return (
-    <div className={`hero-media${altShape ? ' alt' : ''}`}>
+    <div className={`hero-media${altShape ? ' alt' : ''}${shape ? ` ${shape}` : ''}`}>
       {url ? (
         <Image src={url} alt={alt} fill priority sizes="(max-width: 900px) 100vw, 50vw" style={{ objectFit: 'cover', borderRadius: 24 }} />
       ) : (
