@@ -5,7 +5,9 @@ import { HowWeWork } from '@/components/HowWeWork';
 import { Icon, Mark } from '@/components/Icon';
 import Link from 'next/link';
 import ReviewsRow from '@/components/ReviewsRow';
+import { OfferCard } from '@/components/OfferCard';
 import { getFaq, getGlobal, getReviews, getSettings, seoMetadata } from '@/lib/cms';
+import { getOffers, type Offer } from '@/lib/feed';
 import team from '@/public/img/team.jpg';
 
 export const generateMetadata = () =>
@@ -17,8 +19,16 @@ export const generateMetadata = () =>
 
 const CHIP_HREF: Record<string, string> = { Купівля: '/nerukhomist', Продаж: '/nash-pidkhid', Оренда: '/nerukhomist?deal=rent' };
 
+export const revalidate = 900;
+
 export default async function Home() {
-  const [h, faq, reviews, s] = await Promise.all([getGlobal('home'), getFaq(), getReviews(), getSettings()]);
+  const [h, allFaq, reviews, s, offers] = await Promise.all([getGlobal('home'), getFaq(), getReviews(), getSettings(), getOffers().catch(() => [] as Offer[])]);
+  const faq = allFaq.slice(0, 6);
+  const sale = offers.filter((o) => o.deal === 'sale');
+  const fresh = sale
+    .filter((o) => o.images.length > 0)
+    .sort((a, b) => (b.updated || '').localeCompare(a.updated || ''))
+    .slice(0, 4);
   return (
     <>
       <section className="dark hero" aria-labelledby="hero-title">
@@ -64,6 +74,29 @@ export default async function Home() {
           buy: { title: h.buyTitle ?? '', steps: h.buySteps ?? [] },
         }}
       />
+
+      {fresh.length > 0 && (
+        <section className="section" aria-labelledby="fresh-title">
+          <div className="wrap stack" style={{ gap: 40 }}>
+            <div className="how-head">
+              <div className="stack" style={{ gap: 16 }}>
+                <p className="eyebrow">Нові об&apos;єкти</p>
+                <h2 id="fresh-title" className="h2">
+                  Свіже в продажу
+                </h2>
+              </div>
+              <Link href="/nerukhomist" className="btn btn-outline" style={{ minHeight: 52 }}>
+                Усі {sale.length} об&apos;єктів <Icon name="arrow" size={18} />
+              </Link>
+            </div>
+            <div className="grid-cards fresh">
+              {fresh.map((o) => (
+                <OfferCard key={o.id} o={o} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {faq.length > 0 && (
         <section className="section" aria-labelledby="faq-title">

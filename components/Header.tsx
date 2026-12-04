@@ -7,7 +7,7 @@ import { ConsultButton } from './Consult';
 import { Icon } from './Icon';
 
 /** Pages that open with a dark hero: the header blends into it. */
-const DARK_HEAD = ['/', '/pro-nas', '/kariera', '/nash-pidkhid', '/spilna-sprava', '/kontakty'];
+const DARK_HEAD = ['/', '/pro-nas', '/kariera', '/nash-pidkhid', '/spilna-sprava', '/kontakty', '/nerukhomist'];
 
 export function Header({ phone }: { phone: string }) {
   const path = usePathname();
