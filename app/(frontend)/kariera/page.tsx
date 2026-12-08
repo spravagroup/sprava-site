@@ -1,9 +1,8 @@
 import { CareerForm } from '@/components/CareerForm';
 import { Accent, HeroMedia } from '@/components/HeroMedia';
 import { Icon, Mark } from '@/components/Icon';
-import Image from 'next/image';
 import Link from 'next/link';
-import { getGlobal, getOffices, getSettings, getTeam, getVacancies, mediaUrl, seoMetadata } from '@/lib/cms';
+import { getGlobal, getOffices, getSettings, getVacancies, seoMetadata } from '@/lib/cms';
 import { phonePretty, telHref } from '@/lib/site';
 import agent from '@/public/img/agent.jpg';
 
@@ -17,11 +16,10 @@ export const generateMetadata = () =>
 const BENEFIT_ICON = ['shield', 'board', 'pin'] as const;
 
 export default async function Career() {
-  const [g, vacancies, offices, s, people] = await Promise.all([getGlobal('career'), getVacancies(), getOffices(), getSettings(), getTeam()]);
+  const [g, vacancies, offices, s] = await Promise.all([getGlobal('career'), getVacancies(), getOffices(), getSettings()]);
   const phone = s.phoneCareer || s.phone;
   const roles = Array.from(new Set(vacancies.map((v) => v.title)));
   const cities = Array.from(new Set(vacancies.map((v) => (typeof v.office === 'object' ? v.office?.city : null)).filter(Boolean)));
-  const faces = people.map((p) => mediaUrl(p.photo, 'card')).filter((u): u is string => !!u);
   return (
     <>
       <section className="dark hero" aria-labelledby="career-title">
@@ -109,26 +107,6 @@ export default async function Career() {
         </section>
       )}
 
-      {people.length > 0 && (
-        <section className="wrap" style={{ paddingTop: 112 }} aria-label="Команда">
-          <div className="team-strip">
-            <span className="faces" aria-hidden="true">
-              {faces.slice(0, 5).map((u) => (
-                <span key={u} className="face">
-                  <Image src={u} alt="" fill sizes="64px" />
-                </span>
-              ))}
-              {people.length > 5 && <span className="face more">+{people.length - 5}</span>}
-            </span>
-            <p>
-              {people.length} {plural(people.length, 'людина', 'людини', 'людей')} уже в команді. <span>Наступним можете бути ви.</span>
-            </p>
-            <Link href="/pro-nas#team" style={{ fontWeight: 500 }}>
-              Познайомитись з командою →
-            </Link>
-          </div>
-        </section>
-      )}
 
       {vacancies.length > 0 && (
         <section id="vacancies" className="section" aria-labelledby="vac-title">

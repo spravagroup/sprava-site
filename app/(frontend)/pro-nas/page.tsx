@@ -48,8 +48,9 @@ export default async function About() {
           <div className="hero-text">
             {g.eyebrow && <p className="eyebrow">{g.eyebrow}</p>}
             <h1 id="about-title" className="h1" style={{ fontSize: 'clamp(40px, 5.4vw, 80px)' }}>
-              <Accent title={g.title} accent={g.accent} />
+              {g.accent ? g.title : <Accent title={g.title} accent={g.accent} />}
             </h1>
+            {g.accent && <p className="h1-sub">{g.accent}</p>}
             {g.lead && <p className="lead">{g.lead}</p>}
             {team.length > 0 && (
               <a href="#team" className="btn btn-lime btn-lg btn-arrow" style={{ alignSelf: 'flex-start' }}>
@@ -66,12 +67,6 @@ export default async function About() {
                 <b>{offices.length || 2}</b>
                 <span>офіси</span>
               </span>
-              {team.length > 0 && (
-                <span>
-                  <b>{team.length}</b>
-                  <span>у команді</span>
-                </span>
-              )}
               {sale.length > 0 && (
                 <span>
                   <b>{sale.length}</b>

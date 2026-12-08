@@ -840,3 +840,6 @@ a.person:hover .person-bar, a.person:focus-visible .person-bar { opacity: 1; tra
 .card-body { padding: 16px 18px 20px; }
 .card-price { color: var(--forest); letter-spacing: -0.02em; }
 @media (max-width: 720px) { .cat-hero { padding: 28px 0 40px; } .cat-count b { font-size: 44px; } .cat-hero .filters { padding: 12px; } }
+
+/* about hero: second sentence as a calmer sub-heading */
+.h1-sub { margin: -8px 0 0; font-size: clamp(22px, 2.2vw, 32px); line-height: 1.25; letter-spacing: -0.02em; font-weight: 500; color: var(--lime); max-width: 560px; }
