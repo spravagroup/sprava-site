@@ -12,7 +12,7 @@ export const generateMetadata = () =>
     canonical: '/kariera',
   });
 
-const BENEFIT_ICON = ['shield', 'board', 'pin'] as const;
+const BENEFIT_ICON = ['play', 'shield', 'user'] as const;
 
 export default async function Career() {
   const [g, vacancies, offices] = await Promise.all([getGlobal('career'), getVacancies(), getOffices()]);
