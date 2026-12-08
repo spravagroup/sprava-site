@@ -93,9 +93,9 @@ export async function Footer() {
           <span>
             © {new Date().getFullYear()} {SITE.name}
             <span className="f-dev">
-              {' · '}Розроблено{' '}
+              {' · '}Сайт розроблено{' '}
               <a href="https://svitova.com.ua" target="_blank" rel="noopener">
-                Svitova
+                SVITOVA
               </a>
             </span>
           </span>
