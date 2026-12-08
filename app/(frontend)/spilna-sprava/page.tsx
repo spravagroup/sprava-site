@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { Faq, faqJsonLd, type FaqItem } from '@/components/Faq';
 import { Icon, Mark } from '@/components/Icon';
 import { ReferralForm } from '@/components/ReferralForm';
@@ -36,7 +37,11 @@ const FAQ: FaqItem[] = [
   { q: 'А якщо власник передумає?', a: 'Ви нічого не втрачаєте. Скажемо, на якому етапі зупинилось і чому.' },
 ];
 
+// Hidden for now at the agency's request (no prices/amounts on the site). Set to false to bring the page back.
+const HIDDEN = true;
+
 export default async function SpilnaSprava() {
+  if (HIDDEN) notFound();
   const offices = await getOffices();
   const cities = offices.length ? offices.map((o) => o.city) : ['Вінниця', 'Київ'];
   return (
