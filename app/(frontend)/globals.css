@@ -850,3 +850,12 @@ a.person:hover .person-bar, a.person:focus-visible .person-bar { opacity: 1; tra
 /* developer credit in the footer bottom line */
 .footer .footer-bottom .f-dev a { color: #8fa197; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(143,161,151,.4); }
 .footer .footer-bottom .f-dev a:hover { color: #fff; }
+
+/* footer bottom line: tidy on phones (credit on its own line, links in an even 2-column grid) */
+.footer .footer-bottom .f-legal { display: flex; flex-wrap: wrap; gap: 20px; }
+@media (max-width: 640px) {
+  .footer .footer-bottom { flex-direction: column; gap: 20px; }
+  .footer .footer-bottom .f-sep { display: none; }
+  .footer .footer-bottom .f-dev { display: block; margin-top: 6px; }
+  .footer .footer-bottom .f-legal { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; order: -1; }
+}

@@ -93,13 +93,14 @@ export async function Footer() {
           <span>
             © {new Date().getFullYear()} {SITE.name}
             <span className="f-dev">
-              {' · '}Сайт розроблено{' '}
+              <span className="f-sep"> · </span>
+              Сайт розроблено{' '}
               <a href="https://svitova.com.ua" target="_blank" rel="noopener">
                 SVITOVA
               </a>
             </span>
           </span>
-          <span style={{ display: 'flex', flexWrap: 'wrap', gap: 20 }}>
+          <span className="f-legal">
             <Link href="/polityka-konfidentsiinosti">Політика конфіденційності</Link>
             <Link href="/umovy-vykorystannia">Умови використання</Link>
             <Link href="/cookies">Налаштування cookies</Link>
