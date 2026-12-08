@@ -843,3 +843,6 @@ a.person:hover .person-bar, a.person:focus-visible .person-bar { opacity: 1; tra
 
 /* about hero: second sentence as a calmer sub-heading */
 .h1-sub { margin: -8px 0 0; font-size: clamp(22px, 2.2vw, 32px); line-height: 1.25; letter-spacing: -0.02em; font-weight: 500; color: var(--lime); max-width: 560px; }
+
+/* reviews row: scroll sideways only, so the mouse wheel keeps scrolling the page (the hover lift no longer makes the row scroll vertically) */
+.reviews-row { overflow-y: hidden; padding-top: 8px; margin-top: -8px; }
