@@ -846,3 +846,7 @@ a.person:hover .person-bar, a.person:focus-visible .person-bar { opacity: 1; tra
 
 /* reviews row: scroll sideways only, so the mouse wheel keeps scrolling the page (the hover lift no longer makes the row scroll vertically) */
 .reviews-row { overflow-y: hidden; padding-top: 8px; margin-top: -8px; }
+
+/* developer credit in the footer bottom line */
+.footer .footer-bottom .f-dev a { color: #8fa197; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(143,161,151,.4); }
+.footer .footer-bottom .f-dev a:hover { color: #fff; }

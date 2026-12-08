@@ -90,7 +90,15 @@ export async function Footer() {
           </nav>
         </div>
         <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} {SITE.name}</span>
+          <span>
+            © {new Date().getFullYear()} {SITE.name}
+            <span className="f-dev">
+              {' · '}Розроблено{' '}
+              <a href="https://svitova.ua" target="_blank" rel="noopener">
+                Svitova
+              </a>
+            </span>
+          </span>
           <span style={{ display: 'flex', flexWrap: 'wrap', gap: 20 }}>
             <Link href="/polityka-konfidentsiinosti">Політика конфіденційності</Link>
             <Link href="/umovy-vykorystannia">Умови використання</Link>
