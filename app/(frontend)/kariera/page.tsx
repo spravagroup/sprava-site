@@ -2,8 +2,7 @@ import { CareerForm } from '@/components/CareerForm';
 import { Accent, HeroMedia } from '@/components/HeroMedia';
 import { Icon, Mark } from '@/components/Icon';
 import Link from 'next/link';
-import { getGlobal, getOffices, getSettings, getVacancies, seoMetadata } from '@/lib/cms';
-import { phonePretty, telHref } from '@/lib/site';
+import { getGlobal, getOffices, getVacancies, seoMetadata } from '@/lib/cms';
 import agent from '@/public/img/agent.jpg';
 
 export const generateMetadata = () =>
@@ -16,8 +15,7 @@ export const generateMetadata = () =>
 const BENEFIT_ICON = ['shield', 'board', 'pin'] as const;
 
 export default async function Career() {
-  const [g, vacancies, offices, s] = await Promise.all([getGlobal('career'), getVacancies(), getOffices(), getSettings()]);
-  const phone = s.phoneCareer || s.phone;
+  const [g, vacancies, offices] = await Promise.all([getGlobal('career'), getVacancies(), getOffices()]);
   const roles = Array.from(new Set(vacancies.map((v) => v.title)));
   const cities = Array.from(new Set(vacancies.map((v) => (typeof v.office === 'object' ? v.office?.city : null)).filter(Boolean)));
   return (
@@ -161,12 +159,6 @@ export default async function Career() {
             </h2>
             <p className="lead">
               {g.applyLead}
-              {phone && (
-                <>
-                  {' '}
-                  Або телефонуйте: <a href={telHref(phone)}>{phonePretty(phone)}</a>
-                </>
-              )}
             </p>
           </div>
           <div className="dark-form" style={{ flex: '1.3 1 460px', minWidth: 0, position: 'relative' }}>
