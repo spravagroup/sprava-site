@@ -866,3 +866,7 @@ a.person:hover .person-bar, a.person:focus-visible .person-bar { opacity: 1; tra
   .mbar.on { transform: none; }
 }
 @media (prefers-reduced-motion: reduce) { .mbar { transition: none; } }
+
+/* phone numbers never break across lines; tighter form panel on phones */
+a[href^="tel:"] { white-space: nowrap; }
+@media (max-width: 720px) { .form-panel { gap: 28px; } }

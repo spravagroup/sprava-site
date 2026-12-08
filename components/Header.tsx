@@ -61,9 +61,18 @@ export function Header({ phone }: { phone: string }) {
 /** Phone and consultation always at hand on mobile. */
 export function MobileBar({ phone }: { phone: string }) {
   // Shown once the first screen is scrolled past, so it doesn't repeat the hero's own buttons.
+  // Hidden again while a form is on screen: it would cover the fields and offer a second, different form.
+  const path = usePathname();
   const [on, setOn] = useState(false);
   useEffect(() => {
-    const check = () => setOn(window.scrollY > window.innerHeight * 0.6);
+    const check = () => {
+      const h = window.innerHeight;
+      const overForm = Array.from(document.querySelectorAll('main form')).some((f) => {
+        const r = f.getBoundingClientRect();
+        return r.top < h && r.bottom > 0;
+      });
+      setOn(window.scrollY > h * 0.6 && !overForm);
+    };
     check();
     window.addEventListener('scroll', check, { passive: true });
     window.addEventListener('resize', check);
@@ -71,7 +80,7 @@ export function MobileBar({ phone }: { phone: string }) {
       window.removeEventListener('scroll', check);
       window.removeEventListener('resize', check);
     };
-  }, []);
+  }, [path]);
   return (
     <div className={`mbar${on ? ' on' : ''}`} aria-hidden={!on}>
       {phone && (
