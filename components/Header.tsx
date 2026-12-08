@@ -60,8 +60,20 @@ export function Header({ phone }: { phone: string }) {
 
 /** Phone and consultation always at hand on mobile. */
 export function MobileBar({ phone }: { phone: string }) {
+  // Shown once the first screen is scrolled past, so it doesn't repeat the hero's own buttons.
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const check = () => setOn(window.scrollY > window.innerHeight * 0.6);
+    check();
+    window.addEventListener('scroll', check, { passive: true });
+    window.addEventListener('resize', check);
+    return () => {
+      window.removeEventListener('scroll', check);
+      window.removeEventListener('resize', check);
+    };
+  }, []);
   return (
-    <div className="mbar">
+    <div className={`mbar${on ? ' on' : ''}`} aria-hidden={!on}>
       {phone && (
         <a className="icon-btn" href={telHref(phone)} aria-label="Зателефонувати" data-track="phone">
           <Icon name="phone" />

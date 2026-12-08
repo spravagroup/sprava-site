@@ -859,3 +859,10 @@ a.person:hover .person-bar, a.person:focus-visible .person-bar { opacity: 1; tra
   .footer .footer-bottom .f-dev { display: block; margin-top: 6px; }
   .footer .footer-bottom .f-legal { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; order: -1; }
 }
+
+/* mobile bar slides in after the first screen */
+@media (max-width: 960px) {
+  .mbar { transform: translateY(110%); transition: transform .3s ease; }
+  .mbar.on { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .mbar { transition: none; } }

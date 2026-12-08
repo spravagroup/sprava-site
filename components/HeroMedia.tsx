@@ -37,7 +37,7 @@ export function HeroMedia({
 export function Accent({ title, accent }: { title?: string | null; accent?: string | null }) {
   return (
     <>
-      {title}
+      {title?.replace(/ —/g, '\u00a0—')}
       {accent && (
         <>
           {' '}
