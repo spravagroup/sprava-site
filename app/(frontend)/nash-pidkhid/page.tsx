@@ -25,6 +25,8 @@ const TERMS = [
   { label: 'Звіт', big: 'Щотижня', d: 'Покупці, покази й відгуки — без нагадувань.', tone: 'pale' },
   { label: 'Маркетинг', big: 'На нас', d: 'Фото, відео й реклама об’єкта — робимо ми.', tone: 'lime' },
 ];
+// Cases and the seller review are placeholders: keep them off until the agency sends real ones.
+const SHOW_CASES = false;
 const CASES = [
   { img: '/img/cases/case1.jpg', big: '34 дні', d: '2 кімн., Замостя · 98% від стартової ціни' },
   { img: '/img/cases/case2.jpg', big: '52 дні', d: 'Будинок, Вінниця · 96% від стартової ціни' },
@@ -185,6 +187,7 @@ export default async function Exclusive() {
         </div>
       </section>
 
+      {SHOW_CASES && (
       <section className="section pale" aria-labelledby="cases-title">
         <div className="wrap stack" style={{ gap: 48 }}>
           <div className="stack" style={{ gap: 16 }}>
@@ -221,6 +224,7 @@ export default async function Exclusive() {
           </div>
         </div>
       </section>
+      )}
 
       <section id="form" className="wrap section" aria-labelledby="form-title">
         <div className="form-panel dark">
