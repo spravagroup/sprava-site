@@ -17,7 +17,6 @@ const TARGETS = [
   'main .benefits > li',
   'main .tiles > *',
   'main .faq details',
-  'main .review',
   'main .closing-panel',
   'main .form-panel',
   'main .form-card',
