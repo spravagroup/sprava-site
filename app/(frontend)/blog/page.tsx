@@ -30,7 +30,7 @@ export default async function Blog({ searchParams }: { searchParams: Promise<{ m
   return (
     <section className="section" style={{ paddingTop: 56 }} aria-labelledby="blog-title">
       <div className="wrap stack" style={{ gap: 32 }}>
-        <div className="stack" style={{ gap: 16 }}>
+        <div className="page-title">
           <p className="eyebrow">Блог</p>
           <h1 id="blog-title" className="h2">
             Про нерухомість — простою мовою

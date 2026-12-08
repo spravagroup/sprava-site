@@ -6,11 +6,6 @@ import { Icon } from './Icon';
 
 const SELECTS: { name: keyof Filters; label: string; opts: [string, string][] }[] = [
   { name: 'deal', label: 'Угода', opts: [['sale', 'Продаж'], ['rent', 'Оренда']] },
-  {
-    name: 'kind',
-    label: "Тип об'єкта",
-    opts: [['all', 'Усі типи'], ['flat', 'Квартира'], ['house', 'Будинок'], ['land', 'Ділянка'], ['commercial', 'Комерція'], ['garage', 'Гараж']],
-  },
   { name: 'rooms', label: 'Кімнат', opts: [['all', 'Будь-яка'], ['1', '1'], ['2', '2'], ['3', '3+']] },
   { name: 'sort', label: 'Сортування', opts: [['new', 'Спочатку нові'], ['cheap', 'Спочатку дешевші'], ['expensive', 'Спочатку дорожчі']] },
 ];
@@ -46,6 +41,7 @@ export function FilterForm({ f }: { f: Filters }) {
     >
       {f.city !== 'all' && <input type="hidden" name="city" value={f.city} />}
       {f.agent && <input type="hidden" name="agent" value={f.agent} />}
+      {f.kind !== 'all' && <input type="hidden" name="kind" value={f.kind} />}
       <label className="field search">
         <span className="sr-only">Пошук за номером об&apos;єкта, вулицею або районом</span>
         <span className="search-box">
@@ -77,8 +73,8 @@ export function FilterForm({ f }: { f: Filters }) {
           Ціна до, $
           <input className="input" name="max" inputMode="numeric" defaultValue={f.max ?? ''} placeholder="150 000" />
         </label>
-        <button type="submit" className="btn btn-primary" style={{ alignSelf: 'flex-end' }}>
-          Показати
+        <button type="submit" className="btn btn-primary filters-go">
+          <Icon name="search" size={18} /> Показати
         </button>
       </div>
     </form>

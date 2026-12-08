@@ -1,6 +1,7 @@
 import { CareerForm } from '@/components/CareerForm';
 import { Accent, HeroMedia } from '@/components/HeroMedia';
 import { Icon, Mark } from '@/components/Icon';
+import Link from 'next/link';
 import { getGlobal, getOffices, getSettings, getVacancies, seoMetadata } from '@/lib/cms';
 import { phonePretty, telHref } from '@/lib/site';
 import agent from '@/public/img/agent.jpg';
@@ -12,72 +13,93 @@ export const generateMetadata = () =>
     canonical: '/kariera',
   });
 
+const BENEFIT_ICON = ['shield', 'board', 'pin'] as const;
+
 export default async function Career() {
   const [g, vacancies, offices, s] = await Promise.all([getGlobal('career'), getVacancies(), getOffices(), getSettings()]);
   const phone = s.phoneCareer || s.phone;
   const roles = Array.from(new Set(vacancies.map((v) => v.title)));
+  const cities = Array.from(new Set(vacancies.map((v) => (typeof v.office === 'object' ? v.office?.city : null)).filter(Boolean)));
   return (
     <>
       <section className="dark hero" aria-labelledby="career-title">
+        <Mark className="hero-bg-mark" />
         <div className="wrap hero-in">
           <div className="hero-text">
             {g.eyebrow && <p className="eyebrow">{g.eyebrow}</p>}
-            <h1 id="career-title" className="h1" style={{ fontSize: 'clamp(40px, 4.6vw, 68px)' }}>
+            <h1 id="career-title" className="h1">
               <Accent title={g.title} accent={g.accent} />
             </h1>
             {g.lead && <p className="lead">{g.lead}</p>}
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
-              <a href={vacancies.length ? '#vacancies' : '#apply'} className="btn btn-lime btn-lg">
-                {vacancies.length ? 'Переглянути вакансії' : 'Заповнити анкету'}
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+              <a href="#apply" className="btn btn-lime btn-lg btn-arrow">
+                Подати анкету{' '}
+                <span className="arr">
+                  <Icon name="arrow" size={18} />
+                </span>
               </a>
-              {phone && (
-                <a href={telHref(phone)} data-track="phone" style={{ color: '#fff', fontWeight: 500, display: 'inline-flex', gap: 8, alignItems: 'center', minHeight: 44 }}>
-                  <Icon name="phone" size={18} /> {phonePretty(phone)}
+              {vacancies.length > 0 && (
+                <a href="#vacancies" className="btn btn-ghost btn-lg">
+                  Відкриті позиції
                 </a>
               )}
             </div>
           </div>
-          <HeroMedia media={g.heroImage} fallback={agent} fallbackAlt="Ілюстрація: робота в офісі" />
+          <HeroMedia media={g.heroImage} fallback={agent} fallbackAlt="Ілюстрація: робота в офісі">
+            {vacancies.length > 0 && (
+              <div className="hero-badge row">
+                <span className="live-dot" aria-hidden="true" />
+                <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                  <b>
+                    {vacancies.length} {plural(vacancies.length, 'відкрита вакансія', 'відкриті вакансії', 'відкритих вакансій')}
+                  </b>
+                  {cities.length > 0 && <span>{cities.join(' · ')}</span>}
+                </span>
+              </div>
+            )}
+          </HeroMedia>
         </div>
       </section>
 
       {g.benefits && g.benefits.length > 0 && (
         <section className="section" aria-labelledby="why-title">
-          <div className="wrap stack" style={{ gap: 40 }}>
+          <div className="wrap stack" style={{ gap: 48 }}>
             <div className="stack" style={{ gap: 16 }}>
               <p className="eyebrow">Чому SPRAVA</p>
               <h2 id="why-title" className="h2">
                 {g.benefitsTitle}
               </h2>
             </div>
-            <ul className="benefits">
-              {g.benefits.map((b) => (
-                <li key={b.id ?? b.title}>
-                  <Mark style={{ width: 28, height: 28 }} color="var(--forest)" />
-                  <span className="steps-t">{b.title}</span>
-                  {b.text && <span className="steps-d">{b.text}</span>}
-                </li>
+            <div className="x-cards perks">
+              {g.benefits.map((b, i) => (
+                <div key={b.id ?? b.title} className={`x-card ${['dark', 'lime', 'pale'][i % 3]}-bg`}>
+                  <span className="perk-ic">
+                    <Icon name={BENEFIT_ICON[i % 3]} size={28} />
+                  </span>
+                  <b className="v-t">{b.title}</b>
+                  {b.text && <span className="x-d">{b.text}</span>}
+                </div>
               ))}
-            </ul>
+            </div>
           </div>
         </section>
       )}
 
       {g.training && g.training.length > 0 && (
-        <section className="section pale" aria-labelledby="training-title">
-          <div className="wrap stack" style={{ gap: 40 }}>
-            <div className="stack" style={{ gap: 16 }}>
+        <section className="section dark" aria-labelledby="training-title">
+          <div className="wrap stack" style={{ gap: 56 }}>
+            <div className="stack" style={{ gap: 16, maxWidth: 760 }}>
               <p className="eyebrow">Навчання й розвиток</p>
               <h2 id="training-title" className="h2">
                 {g.trainingTitle}
               </h2>
             </div>
-            <ol className="steps">
+            <ol className="line5 big">
               {g.training.map((t, i) => (
                 <li key={t.id ?? t.title}>
-                  <span className="steps-n">{String(i + 1).padStart(2, '0')}</span>
-                  <span className="steps-t">{t.title}</span>
-                  {t.text && <span className="steps-d">{t.text}</span>}
+                  <span className="n">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="t">{t.title}</span>
+                  {t.text && <span className="d">{t.text}</span>}
                 </li>
               ))}
             </ol>
@@ -85,27 +107,41 @@ export default async function Career() {
         </section>
       )}
 
+
       {vacancies.length > 0 && (
         <section id="vacancies" className="section" aria-labelledby="vac-title">
-          <div className="wrap stack" style={{ gap: 32 }}>
-            <div className="stack" style={{ gap: 16 }}>
-              <p className="eyebrow">Вакансії</p>
-              <h2 id="vac-title" className="h2">
-                {g.vacanciesTitle}
-              </h2>
+          <div className="wrap stack" style={{ gap: 40 }}>
+            <div className="how-head">
+              <div className="stack" style={{ gap: 16 }}>
+                <p className="eyebrow">Вакансії</p>
+                <h2 id="vac-title" className="h2">
+                  {g.vacanciesTitle}
+                </h2>
+              </div>
+              <p className="muted" style={{ margin: 0 }}>
+                Не знайшли свою? Надішліть анкету — розглянемо.
+              </p>
             </div>
-            <ul className="vacancies">
+            <ul className="jobs">
               {vacancies.map((v) => {
                 const office = typeof v.office === 'object' ? v.office : null;
                 return (
                   <li key={v.id}>
-                    <span className="stack" style={{ gap: 4 }}>
-                      <span className="steps-t">{v.title}</span>
-                      <span className="muted">{[office?.city, v.format].filter(Boolean).join(' · ')}</span>
-                      {v.description && <span className="steps-d" style={{ maxWidth: 720, marginTop: 4 }}>{v.description}</span>}
-                    </span>
-                    <a href="#apply" className="btn btn-outline btn-sm">
-                      Відгукнутися
+                    <a href="#apply" className="job">
+                      <span className="job-t">
+                        <b>{v.title}</b>
+                        {v.description && <span>{v.description}</span>}
+                      </span>
+                      <span className="job-tags">
+                        {office?.city && <span className="tag-dark">{office.city}</span>}
+                        {v.format && <span>{v.format}</span>}
+                      </span>
+                      <span className="job-btn">
+                        Відгукнутись{' '}
+                        <span className="arr">
+                          <Icon name="arrow" size={16} />
+                        </span>
+                      </span>
                     </a>
                   </li>
                 );
@@ -115,9 +151,10 @@ export default async function Career() {
         </section>
       )}
 
-      <section id="apply" className="section pale" aria-labelledby="apply-title">
-        <div className="wrap two-col">
-          <div className="stack" style={{ gap: 16 }}>
+      <section id="apply" className="wrap section" style={{ paddingTop: vacancies.length ? 0 : undefined }} aria-labelledby="apply-title">
+        <div className="form-panel dark">
+          <Mark className="fp-mark" />
+          <div className="stack" style={{ gap: 20, flex: '1 1 340px', position: 'relative' }}>
             <p className="eyebrow">Анкета кандидата</p>
             <h2 id="apply-title" className="h2">
               {g.applyTitle}
@@ -127,16 +164,24 @@ export default async function Career() {
               {phone && (
                 <>
                   {' '}
-                  Або телефонуйте напряму: <a href={telHref(phone)}>{phonePretty(phone)}</a>.
+                  Або телефонуйте: <a href={telHref(phone)}>{phonePretty(phone)}</a>
                 </>
               )}
             </p>
           </div>
-          <div className="form-card">
+          <div className="dark-form" style={{ flex: '1.3 1 460px', minWidth: 0, position: 'relative' }}>
             <CareerForm roles={roles} cities={offices.map((o) => o.city)} />
           </div>
         </div>
       </section>
     </>
   );
+}
+
+function plural(n: number, one: string, few: string, many: string) {
+  const a = n % 10;
+  const b = n % 100;
+  if (a === 1 && b !== 11) return one;
+  if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return few;
+  return many;
 }

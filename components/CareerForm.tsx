@@ -73,21 +73,24 @@ export function CareerForm({ roles, cities }: { roles: string[]; cities: string[
           </select>
         </label>
       </div>
-      <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
-        <legend className="field" style={{ marginBottom: 8 }}>
-          Досвід у нерухомості
-        </legend>
-        <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap' }}>
+      <fieldset className="field seg-radio">
+        <legend>Досвід у нерухомості</legend>
+        <div>
           {['Є досвід', 'Без досвіду'].map((v, i) => (
-            <label key={v} style={{ display: 'inline-flex', gap: 8, alignItems: 'center', minHeight: 44 }}>
-              <input type="radio" name="experience" value={v} defaultChecked={i === 0} /> {v}
+            <label key={v}>
+              <input type="radio" name="experience" value={v} defaultChecked={i === 0} />
+              <span>{v}</span>
             </label>
           ))}
         </div>
       </fieldset>
       <label className="upload">
         <Icon name="upload" size={18} />
-        <span>{file ? file.name : 'Прикріпити резюме (PDF, DOC — до 4 МБ)'}</span>
+        <span>
+          <b>{file ? file.name : 'Прикріпіть резюме'}</b>
+          <br />
+          PDF, DOC — до 4 МБ, необов&apos;язково
+        </span>
         <input
           type="file"
           name="resume"
@@ -100,7 +103,7 @@ export function CareerForm({ roles, cities }: { roles: string[]; cities: string[
         Сайт
         <input name="website" tabIndex={-1} autoComplete="off" />
       </label>
-      <button type="submit" className="btn btn-primary" disabled={state === 'sending'} style={{ alignSelf: 'flex-start' }}>
+      <button type="submit" className="btn btn-primary btn-block" disabled={state === 'sending'}>
         {state === 'sending' ? 'Надсилаємо…' : 'Надіслати анкету'}
       </button>
       {state === 'error' && (
