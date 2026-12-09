@@ -18,13 +18,19 @@ const BENEFIT_ICON = ['play', 'shield', 'user'] as const;
 export default async function Career() {
   const [g, vacancies, offices] = await Promise.all([getGlobal('career'), getVacancies(), getOffices()]);
   const roles = Array.from(new Set(vacancies.map((v) => v.title)));
+  // Test version only: sample photos, so the blocks can be seen before the agency sends real ones.
+  const demo = process.env.VERCEL_GIT_COMMIT_REF === 'redesign';
+  const demoOffice = ['/img/team.jpg', '/img/meeting.jpg', '/img/agent.jpg', '/img/cases/case1.jpg'].map((url) => ({ url, alt: 'Тестове фото' }));
+  const demoLife = ['/img/team.jpg', '/img/meeting.jpg', '/img/agent.jpg', '/img/cases/case1.jpg', '/img/cases/case2.jpg', '/img/cases/case3.jpg'].map((url) => ({ url, alt: 'Тестове фото' }));
   const officesWithPhotos = offices
     .map((o) => ({ o, photos: (o.photos ?? []).map((m) => (typeof m === 'object' ? { url: mediaUrl(m, 'card') ?? mediaUrl(m), alt: m.alt || `Офіс SPRAVA, ${o.city}` } : null)).filter((x): x is { url: string; alt: string } => !!x?.url) }))
+    .map((x) => (demo && x.photos.length === 0 ? { ...x, photos: demoOffice } : x))
     .filter((x) => x.photos.length > 0);
-  const lifePhotos = (g.lifePhotos ?? [])
+  const lifePhotosReal = (g.lifePhotos ?? [])
     .map((m) => (typeof m === 'object' ? { url: mediaUrl(m, 'card') ?? mediaUrl(m), alt: m.alt || 'Команда SPRAVA' } : null))
     .filter((x): x is { url: string; alt: string } => !!x?.url)
     .slice(0, 12);
+  const lifePhotos = demo && lifePhotosReal.length === 0 ? demoLife : lifePhotosReal;
   const lifeVideos = (g.lifeVideos ?? []).map((v) => youtube(v.url)).filter((x): x is { id: string; short: boolean } => !!x);
   const cities = Array.from(new Set(vacancies.map((v) => (typeof v.office === 'object' ? v.office?.city : null)).filter(Boolean)));
   return (
