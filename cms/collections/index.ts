@@ -52,7 +52,6 @@ export const Offices: CollectionConfig = {
     { name: 'mapQuery', label: 'Адреса для карти', type: 'text', admin: { description: 'Як шукати на Google Maps, напр. «Вінниця, вул. 600-річчя, 1»' } },
     { name: 'instagram', label: 'Instagram офісу', type: 'text' },
     { name: 'phone', label: 'Телефон офісу', type: 'text', admin: { description: 'Порожньо — показується загальний номер' } },
-    { name: 'photos', label: 'Фото офісу', type: 'upload', relationTo: 'media', hasMany: true, admin: { description: 'Для сторінки «Кар’єра», блок «Де ви працюватимете». Перше фото — головне' } },
     order,
   ],
 };

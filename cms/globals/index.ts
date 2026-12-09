@@ -183,8 +183,12 @@ export const Career: GlobalConfig = {
     {
       type: 'collapsible',
       label: 'Де ви працюватимете',
-      admin: { description: 'Фото самих офісів додаються в розділі «Офіси». Блок з’являється, коли хоч в одного офісу є фото' },
-      fields: [text('officesTitle', 'Заголовок'), area('officesLead', 'Текст')],
+      admin: { description: 'Найкращі фото офісів, без поділу на міста. Блок з’являється, коли додано хоч одне фото' },
+      fields: [
+        text('officesTitle', 'Заголовок'),
+        area('officesLead', 'Текст'),
+        { name: 'officePhotos', label: 'Фото офісів', type: 'upload', relationTo: 'media', hasMany: true, admin: { description: 'До 5 фото, краще рівно 5. Перше — велике' } },
+      ],
     },
     {
       type: 'collapsible',

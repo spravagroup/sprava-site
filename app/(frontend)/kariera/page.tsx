@@ -20,16 +20,15 @@ export default async function Career() {
   const roles = Array.from(new Set(vacancies.map((v) => v.title)));
   // Test version only: sample photos, so the blocks can be seen before the agency sends real ones.
   const demo = process.env.VERCEL_GIT_COMMIT_REF === 'redesign';
-  const demoOffice = ['/img/team.jpg', '/img/meeting.jpg', '/img/agent.jpg', '/img/cases/case1.jpg'].map((url) => ({ url, alt: 'Тестове фото' }));
+  const demoOffice = ['/img/meeting.jpg', '/img/team.jpg', '/img/agent.jpg', '/img/cases/case1.jpg', '/img/cases/case2.jpg'].map((url) => ({ url, alt: 'Тестове фото' }));
   const demoLife = ['/img/team.jpg', '/img/meeting.jpg', '/img/agent.jpg', '/img/cases/case1.jpg', '/img/cases/case2.jpg', '/img/cases/case3.jpg'].map((url) => ({ url, alt: 'Тестове фото' }));
-  const officesWithPhotos = offices
-    .map((o) => ({ o, photos: (o.photos ?? []).map((m) => (typeof m === 'object' ? { url: mediaUrl(m, 'card') ?? mediaUrl(m), alt: m.alt || `Офіс SPRAVA, ${o.city}` } : null)).filter((x): x is { url: string; alt: string } => !!x?.url) }))
-    .map((x) => (demo && x.photos.length === 0 ? { ...x, photos: demoOffice } : x))
-    .filter((x) => x.photos.length > 0);
-  const lifePhotosReal = (g.lifePhotos ?? [])
-    .map((m) => (typeof m === 'object' ? { url: mediaUrl(m, 'card') ?? mediaUrl(m), alt: m.alt || 'Команда SPRAVA' } : null))
-    .filter((x): x is { url: string; alt: string } => !!x?.url)
-    .slice(0, 12);
+  const toPhotos = (list: typeof g.lifePhotos, alt: string) =>
+    (list ?? [])
+      .map((m) => (typeof m === 'object' && m ? { url: mediaUrl(m, 'card') ?? mediaUrl(m), alt: m.alt || alt } : null))
+      .filter((x): x is { url: string; alt: string } => !!x?.url);
+  const officePhotosReal = toPhotos(g.officePhotos, 'Офіс SPRAVA').slice(0, 5);
+  const officePhotos = demo && officePhotosReal.length === 0 ? demoOffice : officePhotosReal;
+  const lifePhotosReal = toPhotos(g.lifePhotos, 'Команда SPRAVA').slice(0, 12);
   const lifePhotos = demo && lifePhotosReal.length === 0 ? demoLife : lifePhotosReal;
   const lifeVideos = (g.lifeVideos ?? []).map((v) => youtube(v.url)).filter((x): x is { id: string; short: boolean } => !!x);
   const cities = Array.from(new Set(vacancies.map((v) => (typeof v.office === 'object' ? v.office?.city : null)).filter(Boolean)));
@@ -121,39 +120,33 @@ export default async function Career() {
       )}
 
 
-      {officesWithPhotos.length > 0 && (
+      {officePhotos.length > 0 && (
         <section className="section" aria-labelledby="work-title">
           <div className="wrap stack" style={{ gap: 40 }}>
-            <div className="stack" style={{ gap: 16, maxWidth: 760 }}>
-              <p className="eyebrow">Де ви працюватимете</p>
-              <h2 id="work-title" className="h2">
-                {g.officesTitle || 'Офіси у Вінниці й Києві'}
-              </h2>
-              {g.officesLead && <p className="lead">{g.officesLead}</p>}
-            </div>
-            <div className="work-offices">
-              {officesWithPhotos.map(({ o, photos }) => (
-                <article key={o.id} className="work-office">
-                  <div className="wo-main">
-                    <Image src={photos[0].url} alt={photos[0].alt} fill sizes="(max-width: 900px) 100vw, 50vw" />
-                  </div>
-                  {photos.length > 1 && (
-                    <div className="wo-thumbs">
-                      {photos.slice(1, 4).map((ph, i) => (
-                        <div key={i} className="wo-thumb">
-                          <Image src={ph.url} alt={ph.alt} fill sizes="(max-width: 900px) 33vw, 16vw" />
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                  <div className="wo-cap">
-                    <b>{o.city}</b>
-                    <span>
-                      {o.address}
+            <div className="how-head">
+              <div className="stack" style={{ gap: 16, maxWidth: 760 }}>
+                <p className="eyebrow">Де ви працюватимете</p>
+                <h2 id="work-title" className="h2">
+                  {g.officesTitle || 'Офіси у Вінниці й Києві'}
+                </h2>
+                {g.officesLead && <p className="lead">{g.officesLead}</p>}
+              </div>
+              {offices.length > 0 && (
+                <ul className="work-addr">
+                  {offices.map((o) => (
+                    <li key={o.id}>
+                      <b>{o.city}</b> {o.address}
                       {o.note ? ` · ${o.note}` : ''}
-                    </span>
-                  </div>
-                </article>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <div className="work-grid">
+              {officePhotos.map((ph, i) => (
+                <div key={i} className="work-ph">
+                  <Image src={ph.url} alt={ph.alt} fill sizes={i === 0 ? '(max-width: 720px) 100vw, 50vw' : '(max-width: 720px) 50vw, 25vw'} />
+                </div>
               ))}
             </div>
           </div>

@@ -8,6 +8,7 @@ import * as migration_20261201_170500_team_yevtushenko from './20261201_170500_t
 import * as migration_20261202_161435_team_agent_login from './20261202_161435_team_agent_login';
 import * as migration_20261202_163944_team_show_on_about from './20261202_163944_team_show_on_about';
 import * as migration_20261209_124844_career_office_photos_team_life from './20261209_124844_career_office_photos_team_life';
+import * as migration_20261209_131143_career_office_photos_gallery from './20261209_131143_career_office_photos_gallery';
 
 export const migrations = [
   {
@@ -58,6 +59,11 @@ export const migrations = [
   {
     up: migration_20261209_124844_career_office_photos_team_life.up,
     down: migration_20261209_124844_career_office_photos_team_life.down,
-    name: '20261209_124844_career_office_photos_team_life'
+    name: '20261209_124844_career_office_photos_team_life',
+  },
+  {
+    up: migration_20261209_131143_career_office_photos_gallery.up,
+    down: migration_20261209_131143_career_office_photos_gallery.down,
+    name: '20261209_131143_career_office_photos_gallery'
   },
 ];
