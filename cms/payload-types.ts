@@ -246,6 +246,10 @@ export interface Office {
    */
   phone?: string | null;
   /**
+   * Для сторінки «Кар’єра», блок «Де ви працюватимете». Перше фото — головне
+   */
+  photos?: (number | Media)[] | null;
+  /**
    * Менше число — вище в списку
    */
   order?: number | null;
@@ -649,6 +653,7 @@ export interface OfficesSelect<T extends boolean = true> {
   mapQuery?: T;
   instagram?: T;
   phone?: T;
+  photos?: T;
   order?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1068,6 +1073,23 @@ export interface Career {
         id?: string | null;
       }[]
     | null;
+  officesTitle?: string | null;
+  officesLead?: string | null;
+  lifeTitle?: string | null;
+  lifeLead?: string | null;
+  /**
+   * До 12 фото. Порядок — як тут
+   */
+  lifePhotos?: (number | Media)[] | null;
+  /**
+   * Посилання на YouTube (звичайне відео або Shorts)
+   */
+  lifeVideos?:
+    | {
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
   vacanciesTitle?: string | null;
   applyTitle?: string | null;
   applyLead?: string | null;
@@ -1313,6 +1335,17 @@ export interface CareerSelect<T extends boolean = true> {
     | {
         title?: T;
         text?: T;
+        id?: T;
+      };
+  officesTitle?: T;
+  officesLead?: T;
+  lifeTitle?: T;
+  lifeLead?: T;
+  lifePhotos?: T;
+  lifeVideos?:
+    | T
+    | {
+        url?: T;
         id?: T;
       };
   vacanciesTitle?: T;

@@ -21,7 +21,7 @@ export const getSettings = () => getGlobal('settings');
 
 export const getOffices = cache(async (locale: Locale = 'uk') => {
   const p = await client();
-  return (await p.find({ collection: 'offices', locale, sort: 'order', limit: 20, depth: 0 })).docs;
+  return (await p.find({ collection: 'offices', locale, sort: 'order', limit: 20, depth: 1 })).docs;
 });
 
 export const getTeam = cache(async (locale: Locale = 'uk') => {

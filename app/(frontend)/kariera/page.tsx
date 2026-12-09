@@ -1,8 +1,9 @@
 import { CareerForm } from '@/components/CareerForm';
 import { Accent, HeroMedia } from '@/components/HeroMedia';
 import { Icon, Mark } from '@/components/Icon';
+import Image from 'next/image';
 import Link from 'next/link';
-import { getGlobal, getOffices, getVacancies, seoMetadata } from '@/lib/cms';
+import { getGlobal, getOffices, getVacancies, mediaUrl, seoMetadata } from '@/lib/cms';
 import agent from '@/public/img/agent.jpg';
 
 export const generateMetadata = () =>
@@ -17,6 +18,14 @@ const BENEFIT_ICON = ['play', 'shield', 'user'] as const;
 export default async function Career() {
   const [g, vacancies, offices] = await Promise.all([getGlobal('career'), getVacancies(), getOffices()]);
   const roles = Array.from(new Set(vacancies.map((v) => v.title)));
+  const officesWithPhotos = offices
+    .map((o) => ({ o, photos: (o.photos ?? []).map((m) => (typeof m === 'object' ? { url: mediaUrl(m, 'card') ?? mediaUrl(m), alt: m.alt || `Офіс SPRAVA, ${o.city}` } : null)).filter((x): x is { url: string; alt: string } => !!x?.url) }))
+    .filter((x) => x.photos.length > 0);
+  const lifePhotos = (g.lifePhotos ?? [])
+    .map((m) => (typeof m === 'object' ? { url: mediaUrl(m, 'card') ?? mediaUrl(m), alt: m.alt || 'Команда SPRAVA' } : null))
+    .filter((x): x is { url: string; alt: string } => !!x?.url)
+    .slice(0, 12);
+  const lifeVideos = (g.lifeVideos ?? []).map((v) => youtube(v.url)).filter((x): x is { id: string; short: boolean } => !!x);
   const cities = Array.from(new Set(vacancies.map((v) => (typeof v.office === 'object' ? v.office?.city : null)).filter(Boolean)));
   return (
     <>
@@ -106,6 +115,83 @@ export default async function Career() {
       )}
 
 
+      {officesWithPhotos.length > 0 && (
+        <section className="section" aria-labelledby="work-title">
+          <div className="wrap stack" style={{ gap: 40 }}>
+            <div className="stack" style={{ gap: 16, maxWidth: 760 }}>
+              <p className="eyebrow">Де ви працюватимете</p>
+              <h2 id="work-title" className="h2">
+                {g.officesTitle || 'Офіси у Вінниці й Києві'}
+              </h2>
+              {g.officesLead && <p className="lead">{g.officesLead}</p>}
+            </div>
+            <div className="work-offices">
+              {officesWithPhotos.map(({ o, photos }) => (
+                <article key={o.id} className="work-office">
+                  <div className="wo-main">
+                    <Image src={photos[0].url} alt={photos[0].alt} fill sizes="(max-width: 900px) 100vw, 50vw" />
+                  </div>
+                  {photos.length > 1 && (
+                    <div className="wo-thumbs">
+                      {photos.slice(1, 4).map((ph, i) => (
+                        <div key={i} className="wo-thumb">
+                          <Image src={ph.url} alt={ph.alt} fill sizes="(max-width: 900px) 33vw, 16vw" />
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  <div className="wo-cap">
+                    <b>{o.city}</b>
+                    <span>
+                      {o.address}
+                      {o.note ? ` · ${o.note}` : ''}
+                    </span>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {(lifePhotos.length > 0 || lifeVideos.length > 0) && (
+        <section className="section life" aria-labelledby="life-title">
+          <div className="wrap stack" style={{ gap: 40 }}>
+            <div className="stack" style={{ gap: 16, maxWidth: 760 }}>
+              <p className="eyebrow">Життя команди</p>
+              <h2 id="life-title" className="h2">
+                {g.lifeTitle || 'Працюємо разом — і не лише над угодами'}
+              </h2>
+              {g.lifeLead && <p className="lead">{g.lifeLead}</p>}
+            </div>
+            {lifePhotos.length > 0 && (
+              <div className="life-grid">
+                {lifePhotos.map((ph, i) => (
+                  <div key={i} className="life-ph">
+                    <Image src={ph.url} alt={ph.alt} fill sizes="(max-width: 720px) 50vw, 33vw" />
+                  </div>
+                ))}
+              </div>
+            )}
+            {lifeVideos.length > 0 && (
+              <div className="life-videos">
+                {lifeVideos.map((v) => (
+                  <div key={v.id} className={`life-video${v.short ? ' short' : ''}`}>
+                    <iframe
+                      src={`https://www.youtube-nocookie.com/embed/${v.id}`}
+                      title="Відео з життя команди SPRAVA"
+                      loading="lazy"
+                      allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
       {vacancies.length > 0 && (
         <section id="vacancies" className="section" aria-labelledby="vac-title">
           <div className="wrap stack" style={{ gap: 40 }}>
@@ -176,4 +262,11 @@ function plural(n: number, one: string, few: string, many: string) {
   if (a === 1 && b !== 11) return one;
   if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return few;
   return many;
+}
+
+/** YouTube video id from a watch, youtu.be or Shorts link. */
+function youtube(url: string | null | undefined): { id: string; short: boolean } | null {
+  if (!url) return null;
+  const m = url.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/)([\w-]{11})/);
+  return m ? { id: m[1], short: /\/shorts\//.test(url) } : null;
 }

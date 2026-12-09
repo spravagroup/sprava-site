@@ -180,6 +180,31 @@ export const Career: GlobalConfig = {
     hero(),
     { type: 'collapsible', label: 'Переваги', fields: [text('benefitsTitle', 'Заголовок'), items('benefits', 'Переваги', { max: 8 })] },
     { type: 'collapsible', label: 'Навчання', fields: [text('trainingTitle', 'Заголовок'), items('training', 'Етапи', { max: 6 })] },
+    {
+      type: 'collapsible',
+      label: 'Де ви працюватимете',
+      admin: { description: 'Фото самих офісів додаються в розділі «Офіси». Блок з’являється, коли хоч в одного офісу є фото' },
+      fields: [text('officesTitle', 'Заголовок'), area('officesLead', 'Текст')],
+    },
+    {
+      type: 'collapsible',
+      label: 'Життя команди',
+      admin: { description: 'Фото й відео з івентів. Блок з’являється, коли додано хоч одне фото чи відео' },
+      fields: [
+        text('lifeTitle', 'Заголовок'),
+        area('lifeLead', 'Текст'),
+        { name: 'lifePhotos', label: 'Фото', type: 'upload', relationTo: 'media', hasMany: true, admin: { description: 'До 12 фото. Порядок — як тут' } },
+        {
+          name: 'lifeVideos',
+          label: 'Відео',
+          type: 'array',
+          maxRows: 4,
+          labels: { singular: 'Відео', plural: 'Відео' },
+          admin: { description: 'Посилання на YouTube (звичайне відео або Shorts)' },
+          fields: [{ name: 'url', label: 'Посилання на YouTube', type: 'text', required: true }],
+        },
+      ],
+    },
     { type: 'collapsible', label: 'Вакансії й анкета', admin: { description: 'Самі вакансії — у розділі «Вакансії»' }, fields: [text('vacanciesTitle', 'Заголовок вакансій'), text('applyTitle', 'Заголовок анкети'), area('applyLead', 'Текст біля анкети')] },
   ],
 };

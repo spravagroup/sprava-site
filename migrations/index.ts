@@ -7,6 +7,7 @@ import * as migration_20261201_151551_media_blob_key from './20261201_151551_med
 import * as migration_20261201_170500_team_yevtushenko from './20261201_170500_team_yevtushenko';
 import * as migration_20261202_161435_team_agent_login from './20261202_161435_team_agent_login';
 import * as migration_20261202_163944_team_show_on_about from './20261202_163944_team_show_on_about';
+import * as migration_20261209_124844_career_office_photos_team_life from './20261209_124844_career_office_photos_team_life';
 
 export const migrations = [
   {
@@ -52,6 +53,11 @@ export const migrations = [
   {
     up: migration_20261202_163944_team_show_on_about.up,
     down: migration_20261202_163944_team_show_on_about.down,
-    name: '20261202_163944_team_show_on_about'
+    name: '20261202_163944_team_show_on_about',
+  },
+  {
+    up: migration_20261209_124844_career_office_photos_team_life.up,
+    down: migration_20261209_124844_career_office_photos_team_life.down,
+    name: '20261209_124844_career_office_photos_team_life'
   },
 ];
