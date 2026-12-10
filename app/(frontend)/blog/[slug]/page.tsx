@@ -3,9 +3,10 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ConsultButton } from '@/components/Consult';
-import { Icon } from '@/components/Icon';
+import { Icon, Mark } from '@/components/Icon';
+import { ShareButton } from '@/components/ObjectActions';
 import { PostCard } from '@/components/PostCard';
-import { dateLong, readingMinutes, toCard } from '@/lib/blog';
+import { dateLong, headingId, nodeText, outline, readingMinutes, toCard } from '@/lib/blog';
 import { CITY_LABEL, TOPIC_LABEL, getPost, getPosts, mediaUrl, postCover } from '@/lib/cms';
 import { SITE } from '@/lib/site';
 
@@ -55,47 +56,102 @@ export default async function Post({ params }: Props) {
       ],
     },
   ];
+  const toc = outline(p.content);
   return (
     <>
-      <article className="section" style={{ paddingTop: 32 }}>
-        <div className="wrap stack" style={{ gap: 28 }}>
+      <section className="dark post-hero" aria-labelledby="post-title">
+        <Mark className="hero-bg-mark" />
+        <div className="wrap stack post-hero-in">
           <nav aria-label="Навігація" className="crumbs">
             <Link href="/blog">
               <Icon name="back" size={16} /> Блог
             </Link>
+            {p.city && p.city !== 'all' && (
+              <>
+                <span aria-hidden="true">/</span>
+                <Link href={`/blog?misto=${p.city}`}>{CITY_LABEL[p.city]}</Link>
+              </>
+            )}
           </nav>
-          <header className="post-head stack" style={{ gap: 16 }}>
-            <p className="eyebrow">
-              {[TOPIC_LABEL[p.topic ?? ''], CITY_LABEL[p.city ?? 'all']].filter(Boolean).join(' · ')}
-            </p>
-            <h1 className="h2">{p.title}</h1>
-            <p className="muted" style={{ margin: 0, fontSize: 15 }}>
-              <time dateTime={p.publishedAt}>{dateLong(p.publishedAt)}</time> · {readingMinutes(p.content)} хв читання
-            </p>
-          </header>
+          <p className="eyebrow">{[TOPIC_LABEL[p.topic ?? ''], CITY_LABEL[p.city ?? 'all']].filter(Boolean).join(' · ')}</p>
+          <h1 id="post-title" className="post-title">
+            {p.title}
+          </h1>
+          <p className="post-meta">
+            <span>
+              <Icon name="clock" size={16} /> {readingMinutes(p.content)} хв читання
+            </span>
+            <time dateTime={p.publishedAt}>{dateLong(p.publishedAt)}</time>
+          </p>
+        </div>
+      </section>
+
+      <article className="post-wrap">
+        <div className="wrap stack" style={{ gap: 56 }}>
           <div className="post-cover">
-            <Image src={cover} alt="" fill priority sizes="(max-width: 900px) 100vw, 860px" />
+            <Image src={cover} alt="" fill priority sizes="(max-width: 1280px) 100vw, 1216px" />
           </div>
-          <div className="legal post-body">
-            <p className="lead">{p.excerpt}</p>
-            <RichText data={p.content} disableContainer />
-          </div>
-          <aside className="post-cta" aria-label="Консультація">
-            <div className="stack" style={{ gap: 8 }}>
-              <strong style={{ fontSize: 22, fontWeight: 500, letterSpacing: '-0.03em' }}>Купуєте чи продаєте житло?</strong>
-              <span>Розберемо вашу ситуацію, порахуємо витрати й підкажемо наступні кроки. Консультація безкоштовна.</span>
+          <div className="post-grid">
+            <aside className="post-aside">
+              {toc.length > 1 && (
+                <details className="post-toc" open>
+                  <summary>Зміст</summary>
+                  <ol>
+                    {toc.map((h) => (
+                      <li key={h.id}>
+                        <a href={`#${h.id}`}>{h.text}</a>
+                      </li>
+                    ))}
+                  </ol>
+                </details>
+              )}
+              <ShareButton title={p.title} className="btn btn-outline btn-sm" />
+            </aside>
+            <div className="legal post-body">
+              <p className="lead">{p.excerpt}</p>
+              <RichText
+                data={p.content}
+                disableContainer
+                converters={({ defaultConverters }) => ({
+                  ...defaultConverters,
+                  heading: ({ node, nodesToJSX }) => {
+                    const Tag = (['h2', 'h3', 'h4'].includes(node.tag) ? node.tag : 'h2') as 'h2' | 'h3' | 'h4';
+                    return <Tag id={Tag === 'h2' ? headingId(nodeText(node)) : undefined}>{nodesToJSX({ nodes: node.children })}</Tag>;
+                  },
+                })}
+              />
             </div>
-            <ConsultButton className="btn btn-lime btn-lg" />
+          </div>
+          <aside className="closing-panel post-closing" aria-label="Консультація">
+            <Mark className="cp-mark" color="var(--forest)" />
+            <div className="stack" style={{ gap: 14, position: 'relative', maxWidth: 640 }}>
+              <h2 className="h2">Купуєте чи продаєте житло?</h2>
+              <p style={{ margin: 0, fontSize: 18, lineHeight: 1.5 }}>Розберемо вашу ситуацію, порахуємо витрати й підкажемо наступні кроки. Консультація безкоштовна.</p>
+            </div>
+            <ConsultButton className="btn btn-primary btn-lg btn-arrow">
+              Отримати консультацію{' '}
+              <span className="arr">
+                <Icon name="arrow" size={18} />
+              </span>
+            </ConsultButton>
           </aside>
         </div>
       </article>
       {more.length > 0 && (
-        <section className="section pale" style={{ paddingTop: 72, paddingBottom: 72 }} aria-labelledby="more-title">
-          <div className="wrap stack" style={{ gap: 28 }}>
-            <h2 id="more-title" className="h2" style={{ fontSize: 'clamp(26px, 2.6vw, 34px)' }}>
-              Читайте також
-            </h2>
-            <div className="grid-cards">
+        <section className="section pale" aria-labelledby="more-title">
+          <div className="wrap stack" style={{ gap: 32 }}>
+            <div className="how-head">
+              <div className="stack" style={{ gap: 14 }}>
+                <p className="eyebrow">Блог</p>
+                <h2 id="more-title" className="h2">
+                  Читайте також
+                </h2>
+              </div>
+              <Link href="/blog" className="btn btn-outline">
+                Усі статті <Icon name="arrow" size={18} />
+              </Link>
+            </div>
+            <div className="grid-cards grid-3">
               {more.map((m) => (
                 <PostCard key={m.slug} p={m} />
               ))}

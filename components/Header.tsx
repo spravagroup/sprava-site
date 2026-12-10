@@ -7,11 +7,12 @@ import { ConsultButton } from './Consult';
 import { Icon } from './Icon';
 
 /** Pages that open with a dark hero: the header blends into it. */
-const DARK_HEAD = ['/', '/pro-nas', '/kariera', '/nash-pidkhid', '/spilna-sprava', '/kontakty', '/nerukhomist'];
+const DARK_HEAD = ['/', '/pro-nas', '/kariera', '/nash-pidkhid', '/spilna-sprava', '/kontakty', '/nerukhomist', '/blog'];
+const isDark = (path: string) => DARK_HEAD.includes(path) || path.startsWith('/nerukhomist/') || path.startsWith('/blog/');
 
 export function Header({ phone }: { phone: string }) {
   const path = usePathname();
-  const dark = DARK_HEAD.includes(path);
+  const dark = isDark(path);
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => setOpen(false), [path]);
@@ -81,6 +82,8 @@ export function MobileBar({ phone }: { phone: string }) {
       window.removeEventListener('resize', check);
     };
   }, [path]);
+  // An object page has its own bar with the price and the agent's phone.
+  if (path.startsWith('/nerukhomist/')) return null;
   return (
     <div className={`mbar${on ? ' on' : ''}`} aria-hidden={!on}>
       {phone && (

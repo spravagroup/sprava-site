@@ -30,3 +30,27 @@ export function readingMinutes(content: unknown) {
   walk(content);
   return Math.max(1, Math.round(words / 180));
 }
+
+/** Plain text of a Lexical node and its children. */
+export function nodeText(n: unknown): string {
+  if (!n || typeof n !== 'object') return '';
+  const o = n as { text?: string; children?: unknown[] };
+  return (typeof o.text === 'string' ? o.text : '') + (o.children ?? []).map(nodeText).join('');
+}
+
+/** Anchor for a heading: lowercase words joined by dashes (Cyrillic kept). */
+export function headingId(text: string) {
+  return text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 80);
+}
+
+/** Second-level headings of an article, for the table of contents. */
+export function outline(content: unknown): { id: string; text: string }[] {
+  const root = (content as { root?: { children?: unknown[] } })?.root;
+  return (root?.children ?? [])
+    .filter((n) => (n as { type?: string; tag?: string }).type === 'heading' && (n as { tag?: string }).tag === 'h2')
+    .map((n) => {
+      const text = nodeText(n).trim();
+      return { id: headingId(text), text };
+    })
+    .filter((h) => h.text);
+}
